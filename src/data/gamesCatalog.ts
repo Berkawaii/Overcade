@@ -44,6 +44,27 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     },
   },
   {
+    id: 'wyrm-and-kebab',
+    title: 'WYRM & KEBAB // MYTHIC GRILL',
+    subtitle: '1-4P Chaotic Dungeon Ocakbasi: Dragon Doner, Manticore Kebab, Phoenix Soup & 2v2 Kitchen Duel',
+    genre: 'CO-OP KITCHEN CHAOS // 2V2 DUEL',
+    players: '1-4 Players (Co-op Story & 2v2 Duel)',
+    engineSpec: '16-Bit Pixel Ocakbasi + 60Hz Kitchen Engine',
+    status: 'playable_game',
+    statusLabel: 'PLAYABLE // 1-4P CO-OP & 2V2',
+    coverImage: '/assets/wyrmkebab/cover_wyrmkebab.png',
+    bentoSpan: 'hero',
+    description:
+      'Run the subterranean dungeon ocakbasi across 5 chaotic Co-op kitchens or clash in 2v2 Kitchen Duels! Carve spinning Dragon Doner, grill Manticore Kebabs, simmer Golden Phoenix Soup, tame sleeping Baby Fire Dragons, fend off Goblin meat thieves, and throw plates across Arcane Portals and molten lava chasms.',
+    controlsMapping: {
+      leftStick: 'Move Chef (8-Directional Grid Dash Movement)',
+      rightStick: 'P2 Arrow Move | Chop / Grill / Toss Shortcut',
+      buttonA: 'Grab / Drop / Assemble Plate / Serve Dish [Space / E]',
+      buttonB: 'Chop / Shave Doner / Wash / Poke Wyrm / Spray Frost [F / Q]',
+      triggers: 'X Throw Pass [R] / Y or L1 Dash [Shift] / R1 Solo Swap [Tab]',
+    },
+  },
+  {
     id: 'chrono-knights',
     title: 'CHRONO KNIGHTS // AETHELVALE',
     subtitle: '1-4 Player Shared-Screen Action RPG: 6 Hero Classes, Chrono Checkpoints & Sealed Boss Sanctums',

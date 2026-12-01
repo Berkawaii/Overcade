@@ -35,6 +35,10 @@ const StrikeBreakerGame = lazy(() =>
   import('./components/StrikeBreakerGame').then((m) => ({ default: m.StrikeBreakerGame }))
 );
 
+const WyrmKebabGame = lazy(() =>
+  import('./components/WyrmKebabGame').then((m) => ({ default: m.WyrmKebabGame }))
+);
+
 function isControllerRoute(): boolean {
   const rootEl = document.getElementById('root');
   if (rootEl?.getAttribute('data-mode') === 'controller') return true;
@@ -53,6 +57,7 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<
     | 'catalog'
     | 'strikebreaker'
+    | 'wyrmkebab'
     | 'picopark'
     | 'chronoknights'
     | 'firedup'
@@ -149,6 +154,7 @@ export const App: React.FC = () => {
       } else if (
         btn === 'SELECT' &&
         (activeView === 'strikebreaker' ||
+          activeView === 'wyrmkebab' ||
           activeView === 'picopark' ||
           activeView === 'chronoknights' ||
           activeView === 'firedup' ||
@@ -180,6 +186,8 @@ export const App: React.FC = () => {
   const handleLaunchGame = (gameId: string) => {
     if (gameId === 'strike-breaker-98') {
       setActiveView('strikebreaker');
+    } else if (gameId === 'wyrm-and-kebab') {
+      setActiveView('wyrmkebab');
     } else if (gameId === 'pico-protocol') {
       setActiveView('picopark');
     } else if (gameId === 'chrono-knights') {
@@ -223,6 +231,19 @@ export const App: React.FC = () => {
           }
         >
           <StrikeBreakerGame
+            onExitGame={() => setActiveView('catalog')}
+            onOpenPairing={() => setIsPairingOpen(true)}
+          />
+        </Suspense>
+      ) : activeView === 'wyrmkebab' ? (
+        <Suspense
+          fallback={
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0A080D] font-mono text-xs uppercase tracking-[0.2em] text-[#F59E0B]">
+              WYRM &amp; KEBAB // MYTHIC GRILL ENGINE LOADING...
+            </div>
+          }
+        >
+          <WyrmKebabGame
             onExitGame={() => setActiveView('catalog')}
             onOpenPairing={() => setIsPairingOpen(true)}
           />

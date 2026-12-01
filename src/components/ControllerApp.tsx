@@ -24,6 +24,7 @@ import {
 } from '@phosphor-icons/react';
 import {
   GAME_MODE_STRIKE_BREAKER,
+  GAME_MODE_WYRM_KEBAB,
   GamepadPacketEncoder,
   PLAYER_CALLSIGNS,
   PLAYER_COLORS,
@@ -35,6 +36,7 @@ import { CLASS_LIST, HERO_CLASSES } from '../games/chronoKnights/constants';
 import { FIGHTER_LIST } from '../games/strikeBreaker/fighters';
 import { QrScannerModal } from './QrScannerModal';
 import { StrikeBreakerControllerView } from './StrikeBreakerControllerView';
+import { WyrmKebabControllerView } from './WyrmKebabControllerView';
 import {
   ControllerCustomizerModal,
   loadLayoutConfig,
@@ -53,6 +55,7 @@ export const ControllerApp: React.FC = () => {
   const searchParams = new URLSearchParams(window.location.search);
   const initialRoom = searchParams.get('room') || '';
   const isStrikeBreakerPreview = searchParams.get('mode') === 'strikebreaker';
+  const isWyrmKebabPreview = searchParams.get('mode') === 'wyrmkebab';
   const previewFighterParam = searchParams.get('fighter');
   const previewSuperParam = searchParams.get('super');
   const previewHpParam = searchParams.get('hp');
@@ -72,7 +75,11 @@ export const ControllerApp: React.FC = () => {
 
   const [assignedSlot, setAssignedSlot] = useState<number>(0);
   const [gameModeId, setGameModeId] = useState<number>(
-    isStrikeBreakerPreview ? GAME_MODE_STRIKE_BREAKER : 1
+    isStrikeBreakerPreview
+      ? GAME_MODE_STRIKE_BREAKER
+      : isWyrmKebabPreview
+      ? GAME_MODE_WYRM_KEBAB
+      : 1
   );
   const [hpPercent, setHpPercent] = useState<number>(
     previewHpParam !== null ? Math.max(0, Math.min(100, Number(previewHpParam) || 100)) : 100
@@ -147,6 +154,7 @@ export const ControllerApp: React.FC = () => {
   const activeHeroClass = HERO_CLASSES[activeClassId];
   const isPicoMode = gameModeId === 2;
   const isStrikeBreakerMode = gameModeId === GAME_MODE_STRIKE_BREAKER;
+  const isWyrmKebabMode = gameModeId === GAME_MODE_WYRM_KEBAB;
 
   const triggerHaptic = useCallback((ms = 14) => {
     try {
@@ -500,6 +508,35 @@ export const ControllerApp: React.FC = () => {
           mpPercent={mpPercent}
           fighterIndex={heroClassIdx}
           playerLevel={playerLevel}
+          wakeLockActive={wakeLockActive}
+          isFullscreen={isFullscreen}
+          toggleFullscreen={toggleFullscreen}
+          onOpenQrScanner={() => setIsQrScannerOpen(true)}
+          onOpenCustomizer={() => setIsCustomizerOpen(true)}
+          layoutConfig={layoutConfig}
+          floatingStickPos={floatingStickPos}
+          leftKnobRef={leftKnobRef}
+          stickZoneRef={stickZoneRef}
+          handleStickStart={handleStickStart}
+          handleStickMove={handleStickMove}
+          handleStickEnd={handleStickEnd}
+          setDpadKey={setDpadKey}
+          setButtonState={setButtonState}
+        />
+      ) : isWyrmKebabMode ? (
+        <WyrmKebabControllerView
+          status={status}
+          statusDetail={statusDetail}
+          isPreviewMode={isWyrmKebabPreview}
+          roomInput={roomInput}
+          setRoomInput={setRoomInput}
+          connectToRoom={connectToRoom}
+          assignedSlot={assignedSlot}
+          playerAccentColor={playerAccentColor}
+          hpPercent={hpPercent}
+          mpPercent={mpPercent}
+          chefIndex={heroClassIdx}
+          ordersServed={playerLevel}
           wakeLockActive={wakeLockActive}
           isFullscreen={isFullscreen}
           toggleFullscreen={toggleFullscreen}

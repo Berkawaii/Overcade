@@ -33,6 +33,7 @@ interface ConsoleDashboardProps {
 
 const GAME_MASCOT_SPRITE: Record<string, string> = {
   'strike-breaker-98': '/assets/strikebreaker/portrait_renji.png',
+  'wyrm-and-kebab': '/assets/wyrmkebab/portrait_demir.png',
   'pico-protocol': '/assets/ui/mascot_pico.png',
   'chrono-knights': '/assets/ui/mascot_chrono.png',
   'fired-up-overdrive': '/assets/ui/mascot_firedup.png',
@@ -478,11 +479,11 @@ export const ConsoleDashboard: React.FC<ConsoleDashboardProps> = ({
                       </span>
                       <PixelSprite
                         src={mascotSrc}
-                        frames={4}
+                        frames={mascotSrc.includes('portrait_') ? 1 : 4}
                         width={28}
                         height={28}
                         fps={isCurrent ? 7 : 3}
-                        playing={isCurrent}
+                        playing={isCurrent && !mascotSrc.includes('portrait_')}
                       />
                     </div>
 
@@ -539,10 +540,11 @@ export const ConsoleDashboard: React.FC<ConsoleDashboardProps> = ({
               <div className="absolute bottom-2.5 right-3 flex flex-col items-center">
                 <PixelSprite
                   src={activeMascotSrc}
-                  frames={4}
+                  frames={activeMascotSrc.includes('portrait_') ? 1 : 4}
                   width={56}
                   height={56}
                   fps={7}
+                  playing={!activeMascotSrc.includes('portrait_')}
                   alt={selectedGame.title}
                 />
                 <div className="h-1.5 w-14 border border-[#F59E0B] bg-[#FF5500]/40" />
