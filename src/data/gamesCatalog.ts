@@ -10,6 +10,7 @@ export interface CatalogGameItem {
   status: GameStatus;
   statusLabel: string;
   coverImage: string;
+  accentColor: string;
   bentoSpan: 'hero' | 'wide' | 'standard';
   description: string;
   controlsMapping: {
@@ -32,6 +33,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'playable_game',
     statusLabel: 'PLAYABLE // 10-FIGHTER 90S ARCADE',
     coverImage: '/assets/strikebreaker/cover_strikebreaker.png',
+    accentColor: '#FF5500',
     bentoSpan: 'hero',
     description:
       "Clash in 1998 arcade style across a 10-fighter roster! Pick Renji Kagura, Kaede Shinonome, Sosruko Batraz, Zara Al-Mansour, Valentina Rouge, Hakuro Zero-Blade, Rex Volkov, Jin Kane, Freya Lindqvist, or Dark Overlord Malakor across 10 character-lore stages with QCF/DP/L1 Specials, Super Armor, fullscreen Super Arts, and Dramatic Slow-Mo K.O.s.",
@@ -53,6 +55,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'playable_game',
     statusLabel: 'PLAYABLE // 1-4P CO-OP & 2V2',
     coverImage: '/assets/wyrmkebab/cover_wyrmkebab.png',
+    accentColor: '#F59E0B',
     bentoSpan: 'hero',
     description:
       'Run the subterranean dungeon ocakbasi across 5 chaotic Co-op kitchens or clash in 2v2 Kitchen Duels! Carve spinning Dragon Doner, grill Manticore Kebabs, simmer Golden Phoenix Soup, tame sleeping Baby Fire Dragons, fend off Goblin meat thieves, and throw plates across Arcane Portals and molten lava chasms.',
@@ -74,6 +77,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'playable_game',
     statusLabel: 'PLAYABLE // COUCH CO-OP ARPG',
     coverImage: '/assets/arcade-chrono-knights.jpg',
+    accentColor: '#3B82F6',
     bentoSpan: 'hero',
     description:
       'Embark on an epic cooperative dungeon crawl across Aethelvale! Choose from 6 distinct classes (Knight, Pyromancer, Ranger, Cleric, Berserker, Rogue), kindle pre-boss Chrono Shrine Checkpoints, brave sealed Elden Ring-style Boss Sanctums with telegraphed boss patterns, and claim legendary chest loot.',
@@ -95,6 +99,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'playable_game',
     statusLabel: 'PLAYABLE // COMBAT RACING',
     coverImage: '/assets/arcade-vortex-drift.jpg',
+    accentColor: '#06B6D4',
     bentoSpan: 'wide',
     description:
       'Choose from 4 tuned racecars in a 3D showroom, vote on 3 cybernetic tracks, and fight for first place against a 6-car grid using Shunt, Barge, Nitro, and Shield power-ups.',
@@ -116,6 +121,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'early_development',
     statusLabel: 'EARLY DEVELOPMENT // 1-4P SPLIT-SCREEN',
     coverImage: '/assets/arcade-fired-up.jpg',
+    accentColor: '#EF4444',
     bentoSpan: 'wide',
     description:
       'Inspired by the 2005 PSP classic Fired Up! Clash in armored buggies across a 2080x2080m military proving ground with 4-wheel slope suspension, 1-Hit KO Central Bridge Laser, Tunnel Hydra Javelins, and an 8-kill streak respawn bonus.',
@@ -137,6 +143,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'early_development',
     statusLabel: 'EARLY DEVELOPMENT // CO-OP',
     coverImage: '/assets/arcade-pico-party.jpg',
+    accentColor: '#10B981',
     bentoSpan: 'hero',
     description:
       'Inspired by Pico Park! Stack on teammates heads to form human ladders, push heavy numbered blocks together, survive elastic tether ropes, deflect lasers with the Riot Shield, relay ticking bomb keys, flip team gravity, and battle for the Golden Crown across 8 cooperative stages + Versus Mode.',
@@ -158,6 +165,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'controller_test',
     statusLabel: 'CONTROLLER TEST // 3D MECH',
     coverImage: '/assets/arcade-ironclad-protocol.jpg',
+    accentColor: '#A855F7',
     bentoSpan: 'standard',
     description:
       'Connect 1 to 4 smartphones to the same room code as wireless gamepads! Left stick pilots mech chassis, right stick aims 360-degree turret, A triggers thermal dash, B launches 6x guided missiles, and L1 unleashes an EMP pulse.',
@@ -179,6 +187,7 @@ export const GAMES_CATALOG: CatalogGameItem[] = [
     status: 'controller_test',
     statusLabel: 'CONTROLLER TEST // TELEMETRY',
     coverImage: '/assets/arcade-telemetry-arena.jpg',
+    accentColor: '#38BDF8',
     bentoSpan: 'standard',
     description:
       'Test your smartphone gamepad 8-byte binary packets, dual analog stick fidelity, and zero-latency UDP responsiveness inside a 60 FPS 3D space arena.',

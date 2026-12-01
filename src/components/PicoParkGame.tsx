@@ -117,26 +117,26 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto shrink-0">
           <button
             onClick={onExitGame}
-            className="pixel-btn-ghost flex items-center gap-1.5 px-3 py-1.5 font-arcade text-[10px] text-white/90 hover:text-white whitespace-nowrap"
+            className="flex items-center gap-1.5 rounded-full border border-white/12 bg-[#11131A]/90 px-3.5 py-1.5 font-mono text-xs font-semibold text-zinc-200 hover:bg-white/12 hover:text-white transition backdrop-blur-md whitespace-nowrap"
           >
             <ArrowLeft size={14} weight="bold" />
-            <span>EXIT</span>
+            <span>OVERCADE HUB</span>
           </button>
 
           {/* Direct Stage Switcher Pills (Stages 1-14 + VS Battle) */}
-          <div className="pixel-panel flex flex-wrap items-center gap-0.5 px-1.5 py-1 bg-[#10131D]/95 max-w-[540px]">
+          <div className="flex flex-wrap items-center gap-0.5 rounded-full border border-white/12 bg-[#11131A]/90 px-2 py-1 backdrop-blur-md max-w-[540px]">
             {PICO_STAGES.map((st, idx) => {
               const active = (telemetry?.stageIndex ?? 0) === idx;
               return (
                 <button
                   key={st.id}
                   onClick={() => selectStage(idx)}
-                  className={`px-1.5 py-0.5 font-arcade text-[9px] transition-all border ${
+                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold transition-all ${
                     active
                       ? st.isBattleMode
-                        ? 'bg-[#FACC15] text-black border-[#FEF08A] shadow-[0_2px_0_#A16207]'
-                        : 'bg-[#F97316] text-black border-[#FDBA74] shadow-[0_2px_0_#9A3412]'
-                      : 'border-transparent text-white/65 hover:text-white hover:bg-white/10'
+                        ? 'bg-[#FACC15] text-[#0B0C10] shadow-sm'
+                        : 'bg-[#FF5500] text-[#0B0C10] shadow-sm'
+                      : 'text-white/65 hover:text-white hover:bg-white/10'
                   }`}
                   title={`Stage ${st.stageNumber}: ${st.title}`}
                 >
@@ -148,7 +148,7 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
 
           <button
             onClick={() => engineRef.current?.restartStage()}
-            className="pixel-btn-ghost flex items-center gap-1.5 px-2.5 py-1.5 font-arcade text-[10px] text-white/90 hover:text-white whitespace-nowrap"
+            className="flex items-center gap-1.5 rounded-full border border-white/12 bg-[#11131A]/90 px-3 py-1.5 font-mono text-[11px] font-semibold text-zinc-200 hover:bg-white/12 hover:text-white transition backdrop-blur-md whitespace-nowrap"
             title="Restart Current Stage"
           >
             <ArrowsClockwise size={14} weight="bold" />
@@ -159,18 +159,18 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
         {/* Center Stage Telemetry */}
         {telemetry && (
           <div className="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
-            <div className="pixel-panel-amber px-3 py-1.5 bg-[#12131C]/95 flex items-center gap-2 font-arcade text-[10px] whitespace-nowrap">
+            <div className="rounded-full border border-amber-400/30 bg-[#11131A]/90 px-3.5 py-1.5 backdrop-blur-md flex items-center gap-2 font-mono text-[11px] font-bold whitespace-nowrap">
               <span className="text-amber-300">
                 {telemetry.isBattleMode
                   ? 'VS CROWN'
                   : `STAGE ${String(telemetry.stageNumber).padStart(2, '0')}`}
               </span>
-              <span className="text-white/35">|</span>
+              <span className="text-white/25">|</span>
               <span className="text-white">{telemetry.title}</span>
             </div>
 
             {!telemetry.isBattleMode && (
-              <div className="pixel-panel px-3 py-1.5 bg-[#10131D]/95 flex items-center gap-2.5 text-xs font-['JetBrains_Mono'] whitespace-nowrap">
+              <div className="rounded-full border border-white/12 bg-[#11131A]/90 px-3.5 py-1.5 backdrop-blur-md flex items-center gap-2.5 text-xs font-['JetBrains_Mono'] whitespace-nowrap">
                 <div
                   className={`flex items-center gap-1 font-bold ${
                     telemetry.doorOpen
@@ -189,7 +189,7 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
                       : 'FIND KEY'}
                   </span>
                 </div>
-                <span className="text-white/30">|</span>
+                <span className="text-white/25">|</span>
                 <div className="flex items-center gap-1 text-emerald-400 font-bold">
                   <span>
                     DOOR: {telemetry.enteredCount}/{telemetry.requiredCount}
@@ -197,24 +197,24 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
                 </div>
                 {telemetry.bombTimer !== null && (
                   <>
-                    <span className="text-white/30">|</span>
-                    <span className="px-1.5 py-0.5 bg-red-600/30 border border-red-400/70 text-red-200 font-bold animate-pulse">
+                    <span className="text-white/25">|</span>
+                    <span className="rounded-full px-2 py-0.5 bg-red-600/30 border border-red-400/60 text-red-200 font-bold animate-pulse">
                       BOMB {telemetry.bombTimer.toFixed(1)}s
                     </span>
                   </>
                 )}
                 {telemetry.jumpRopeCount !== null && telemetry.jumpRopeTarget !== null && (
                   <>
-                    <span className="text-white/30">|</span>
-                    <span className="px-1.5 py-0.5 bg-sky-500/20 border border-sky-400/60 text-sky-200 font-bold">
+                    <span className="text-white/25">|</span>
+                    <span className="rounded-full px-2 py-0.5 bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">
                       ROPE {telemetry.jumpRopeCount}/{telemetry.jumpRopeTarget}
                     </span>
                   </>
                 )}
                 {telemetry.gravityDir === -1 && (
                   <>
-                    <span className="text-white/30">|</span>
-                    <span className="px-1.5 py-0.5 bg-purple-500/25 border border-purple-400/60 text-purple-200 font-bold">
+                    <span className="text-white/25">|</span>
+                    <span className="rounded-full px-2 py-0.5 bg-purple-500/25 border border-purple-400/50 text-purple-200 font-bold">
                       INV GRAV
                     </span>
                   </>
@@ -226,22 +226,22 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => engineRef.current?.cycleActiveUnit()}
-                  className="pixel-panel px-2.5 py-1 bg-[#141724]/95 hover:bg-[#1E2336] flex items-center gap-2 transition-all active:translate-y-0.5 whitespace-nowrap"
-                  style={{ borderColor: activeUnit?.color ?? '#F59E0B' }}
+                  className="rounded-full border bg-[#11131A]/90 px-3 py-1 hover:bg-white/12 flex items-center gap-2 transition backdrop-blur-md whitespace-nowrap"
+                  style={{ borderColor: activeUnit?.color ?? 'rgba(255,255,255,0.2)' }}
                   title="Switch Active Animal Companion [R / Y]"
                 >
                   {activeUnit && (
                     <img
                       src={activeUnit.portraitPath}
                       alt={activeUnit.label}
-                      width={22}
-                      height={22}
-                      className="w-[22px] h-[22px] shrink-0 border border-white/25 bg-black/50"
+                      width={20}
+                      height={20}
+                      className="w-5 h-5 shrink-0 rounded border border-white/20 bg-black/50"
                       style={{ imageRendering: 'pixelated' }}
                     />
                   )}
                   <span
-                    className="font-arcade text-[10px]"
+                    className="font-mono text-[11px] font-bold"
                     style={{ color: activeUnit?.color ?? '#FCD34D' }}
                   >
                     {activeUnit?.label ?? `P${activeSlot + 1}`}
@@ -252,10 +252,10 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
                 </button>
                 <button
                   onClick={() => engineRef.current?.toggleSquadFollow()}
-                  className={`pixel-panel px-2.5 py-1.5 font-arcade text-[9px] transition-all active:translate-y-0.5 whitespace-nowrap ${
+                  className={`rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold transition backdrop-blur-md whitespace-nowrap ${
                     telemetry.squadFollowMode
-                      ? 'bg-[#0F241B]/95 border-emerald-400/70 text-emerald-300'
-                      : 'bg-[#161822]/95 border-white/25 text-white/70'
+                      ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+                      : 'bg-[#11131A]/90 border-white/12 text-zinc-300'
                   }`}
                 >
                   {telemetry.squadFollowMode ? 'SQUAD: FOLLOW [Q]' : 'SQUAD: STAY [Q]'}
@@ -267,7 +267,7 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
 
         {/* Right System Controls */}
         <div className="flex items-center gap-1.5 pointer-events-auto shrink-0">
-          <div className="pixel-panel flex items-center gap-1.5 px-2.5 py-1.5 bg-[#10131D]/95 text-[11px] whitespace-nowrap">
+          <div className="rounded-full border border-white/12 bg-[#11131A]/90 backdrop-blur-md flex items-center gap-1.5 px-3 py-1.5 text-[11px] whitespace-nowrap">
             <Users size={14} className="text-orange-400" />
             <span className="font-['JetBrains_Mono'] font-bold text-white/90">
               {isSolo ? `SOLO SQUAD (${telemetry?.activeUnitCount ?? 3})` : `${connectedCount} PLAYERS`}
@@ -276,16 +276,16 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
 
           <button
             onClick={onOpenPairing}
-            className="pixel-btn-ghost flex items-center gap-1.5 px-3 py-1.5 font-arcade text-[10px] text-white whitespace-nowrap"
+            className="flex items-center gap-1.5 rounded-full border border-white/12 bg-[#11131A]/90 px-3 py-1.5 font-mono text-[11px] font-semibold text-zinc-200 hover:bg-white/12 hover:text-white transition backdrop-blur-md whitespace-nowrap"
           >
             <QrCode size={14} weight="bold" />
-            <span className="hidden lg:inline">PAIR CONTROLLER</span>
+            <span className="hidden lg:inline">PAIR</span>
             <span className="lg:hidden">PAIR</span>
           </button>
 
           <button
             onClick={toggleSound}
-            className="pixel-btn-ghost p-1.5 text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-[#11131A]/90 text-zinc-200 hover:bg-white/12 hover:text-white transition backdrop-blur-md"
             title={soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
           >
             {soundEnabled ? (
@@ -297,7 +297,7 @@ export const PicoParkGame: React.FC<PicoParkGameProps> = ({
 
           <button
             onClick={toggleFullscreen}
-            className="pixel-btn-ghost p-1.5 text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-[#11131A]/90 text-zinc-200 hover:bg-white/12 hover:text-white transition backdrop-blur-md"
             title="Toggle Fullscreen"
           >
             <ArrowsOutSimple size={15} />

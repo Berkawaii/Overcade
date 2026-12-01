@@ -20,7 +20,7 @@ import {
   Users,
   Warning,
 } from '@phosphor-icons/react';
-import { MAX_PLAYERS } from '../lib/binaryProtocol';
+import { MAX_PLAYERS, PLAYER_COLORS } from '../lib/binaryProtocol';
 import { GameEngineBridge, useConsoleConnectionStore } from '../lib/gameEngineBridge';
 import { SoundFX } from '../lib/soundEffects';
 import {
@@ -1906,12 +1906,12 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
     SoundFX.setEnabled(!next);
   };
 
-  // Menu gamepad navigation
+  // Menu gamepad & Enter navigation
   useEffect(() => {
     if (phase === 'combat') return;
 
     const unsubDir = GameEngineBridge.onDirection((dir, slot) => {
-      SoundFX.playMenuClick();
+      SoundFX.playArcadeWheel();
       if (phase === 'lobby_garage') {
         const sIdx = slot < MAX_PLAYERS ? slot : 0;
         setActiveGarageSlot(sIdx);
@@ -1929,78 +1929,101 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
 
     const unsubBtn = GameEngineBridge.onButtonPress((btn) => {
       if (btn === 'A' || btn === 'START') {
-        SoundFX.playCoinInsert();
+        SoundFX.playFanfare();
         if (phase === 'lobby_garage') setPhase('lobby_vote');
-        else if (phase === 'lobby_vote') setPhase('combat');
+        else if (phase === 'lobby_vote') {
+          setPaused(false);
+          setResetToken((t) => t + 1);
+          setPhase('combat');
+        }
       } else if (btn === 'B') {
-        SoundFX.playMenuClick();
+        SoundFX.playTabSwitch();
         if (phase === 'lobby_vote') setPhase('lobby_garage');
       }
     });
 
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        SoundFX.playFanfare();
+        if (phase === 'lobby_garage') setPhase('lobby_vote');
+        else if (phase === 'lobby_vote') {
+          setPaused(false);
+          setResetToken((t) => t + 1);
+          setPhase('combat');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       unsubDir();
       unsubBtn();
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [phase]);
 
   // --- PHASE 1: TACTICAL HANGAR ---
   if (phase === 'lobby_garage') {
-    const focusedSpec = FIRED_UP_VEHICLES[playerVehicles[activeGarageSlot] ?? 0];
+    const focusedIdx = playerVehicles[activeGarageSlot] ?? 0;
+    const focusedSpec = FIRED_UP_VEHICLES[focusedIdx] ?? FIRED_UP_VEHICLES[0];
+    const slotAccent = PLAYER_COLORS[activeGarageSlot] || '#F59E0B';
 
     return (
-      <div className="flex min-h-[100dvh] w-full flex-col bg-[#0B0D10] text-zinc-100">
+      <div className="flex min-h-[100dvh] w-full flex-col bg-[#0B0C10] text-zinc-100 select-none">
         {/* Top Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-[#0F1318] px-5 py-3">
-          <div className="flex items-center gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#11131A]/90 backdrop-blur-xl px-5 py-3">
+          <div className="flex items-center gap-3.5">
             <button
               onClick={onExitGame}
-              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300 transition hover:border-[#F59E0B] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-4 py-1.5 font-mono text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] hover:text-white"
             >
-              <ArrowLeft size={16} />
-              EXIT
+              <ArrowLeft size={15} weight="bold" />
+              <span>OVERCADE HUB</span>
             </button>
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#F59E0B]">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#FF5500]">
                 FIRED UP // MERCENARY MOTOR POOL
               </div>
-              <h1 className="text-lg font-black uppercase tracking-wider text-white">
-                CHASSIS & WEAPONS HANGAR
+              <h1 className="text-lg font-bold tracking-tight text-white">
+                CHASSIS &amp; COMMANDER HANGAR
               </h1>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Mode Switcher */}
-            {(['deathmatch', 'koth', 'bombrun'] as FiredUpMode[]).map((m) => (
-              <button
-                key={m}
-                onClick={() => {
-                  SoundFX.playMenuClick();
-                  setGameMode(m);
-                }}
-                className={`border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition ${
-                  gameMode === m
-                    ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
-                    : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white'
-                }`}
-              >
-                {m === 'deathmatch' ? 'DEATHMATCH' : m === 'koth' ? 'KING OF THE HILL' : 'BOMB RUN'}
-              </button>
-            ))}
+            <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#090A0F] p-1">
+              {(['deathmatch', 'koth', 'bombrun'] as FiredUpMode[]).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => {
+                    SoundFX.playTabSwitch();
+                    setGameMode(m);
+                  }}
+                  className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider transition ${
+                    gameMode === m
+                      ? 'bg-white text-[#0B0C10] shadow-sm'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {m === 'deathmatch' ? 'DEATHMATCH' : m === 'koth' ? 'KING OF THE HILL' : 'BOMB RUN'}
+                </button>
+              ))}
+            </div>
 
             {/* Split-Screen Switcher */}
-            <div className="flex items-center border border-zinc-800 bg-zinc-950 p-0.5">
+            <div className="flex items-center gap-0.5 rounded-full border border-white/10 bg-[#090A0F] p-1">
               {(['auto', '1p', '2p', '4p'] as SplitMode[]).map((sm) => (
                 <button
                   key={sm}
                   onClick={() => {
-                    SoundFX.playMenuClick();
+                    SoundFX.playTabSwitch();
                     setSplitMode(sm);
                   }}
-                  className={`px-2.5 py-1 font-mono text-[10px] uppercase transition ${
+                  className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase transition ${
                     splitMode === sm
-                      ? 'bg-[#F59E0B] font-bold text-black'
+                      ? 'bg-[#F59E0B] text-[#0B0C10]'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -2012,16 +2035,16 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
             {onOpenPairing && (
               <button
                 onClick={onOpenPairing}
-                className="flex items-center gap-1.5 border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs uppercase text-zinc-200 transition hover:border-[#F59E0B]"
+                className="flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3.5 py-1.5 font-mono text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
               >
-                <QrCode size={16} />
-                PAIR ({connectedCount})
+                <QrCode size={15} />
+                <span>PAIR ({connectedCount})</span>
               </button>
             )}
 
             <button
               onClick={handleToggleMute}
-              className="border border-zinc-700 bg-zinc-900 p-2 text-zinc-300 transition hover:border-[#F59E0B] hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-zinc-200 transition hover:bg-white/[0.1] hover:text-white"
               title="Toggle Audio"
             >
               {muted ? <SpeakerSlash size={16} /> : <SpeakerHigh size={16} />}
@@ -2031,133 +2054,194 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
 
         {/* Hangar Main Grid */}
         <div className="grid flex-1 grid-cols-1 lg:grid-cols-12">
-          {/* Left 3D Turntable Showcase */}
-          <div className="relative flex min-h-[340px] flex-col border-b border-zinc-800 bg-[#080A0D] lg:col-span-7 lg:border-b-0 lg:border-r">
+          {/* Left 7 Cols: Centered 3D Hero Turntable Showcase */}
+          <div className="relative flex min-h-[380px] flex-col border-b border-white/10 bg-[#080A0D] lg:col-span-7 lg:border-b-0 lg:border-r">
             <Canvas
               shadows
               dpr={[1, 1.5]}
-              camera={{ position: [0, 3.8, 12.5], fov: 44 }}
+              camera={{ position: [0, 3.6, 10.6], fov: 40 }}
               className="h-full w-full"
             >
-              <FiredUpHangarScene selectedVehicles={playerVehicles} />
+              <FiredUpHangarScene
+                selectedVehicles={playerVehicles}
+                activeSlot={activeGarageSlot}
+                humanCount={humanCount}
+              />
             </Canvas>
 
-            {/* Focused Driver Portrait & Spec Readout Overlay */}
-            <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-4">
-              <div className="flex items-center gap-3.5 border border-[#F59E0B]/40 bg-[#0B0E12]/90 p-3 backdrop-blur-sm">
-                <img
-                  src={focusedSpec.portraitPath}
-                  alt={focusedSpec.driver}
-                  width={64}
-                  height={64}
-                  style={{ imageRendering: 'pixelated' }}
-                  className="h-16 w-16 border border-zinc-700 bg-zinc-950 object-contain"
-                />
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F59E0B]">
-                    P{activeGarageSlot + 1} ASSIGNED UNIT
-                  </div>
-                  <div className="text-base font-black uppercase text-white">
-                    {focusedSpec.name}
-                  </div>
-                  <div className="font-mono text-xs text-zinc-400">{focusedSpec.driver}</div>
-                </div>
-              </div>
+            {/* Clean Top-Left Turntable Badge */}
+            <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/12 bg-[#11131A]/85 px-3 py-1 backdrop-blur-md font-mono text-[11px]">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: slotAccent }}
+              />
+              <span className="font-bold text-white">
+                P{activeGarageSlot + 1} TURNTABLE // {focusedSpec.name}
+              </span>
+            </div>
 
-              <div className="border border-zinc-800 bg-[#0B0E12]/90 px-3.5 py-2.5 font-mono text-[11px] text-zinc-300">
-                <div>CONTROLS: WASD / ARROWS DRIVE // SPACE FIRE CHAINGUN</div>
-                <div className="text-zinc-400">E SECONDARY // SHIFT LOCK-ON ADS // B PHONE</div>
+            {/* Clean Bottom Controls Strip */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-xl border border-white/10 bg-[#11131A]/85 px-3.5 py-2 backdrop-blur-md font-mono text-[11px] text-zinc-300">
+                <span className="text-white font-semibold">DRIVE</span> WASD / ARROWS{' '}
+                <span className="text-zinc-600 px-1">|</span>{' '}
+                <span className="text-white font-semibold">GUN</span> SPACE{' '}
+                <span className="text-zinc-600 px-1">|</span>{' '}
+                <span className="text-white font-semibold">MISSILE</span> E{' '}
+                <span className="text-zinc-600 px-1">|</span>{' '}
+                <span className="text-white font-semibold">LOCK-ON</span> SHIFT
+              </div>
+              <div className="hidden sm:block rounded-xl border border-white/10 bg-[#11131A]/85 px-3 py-2 backdrop-blur-md font-mono text-[11px] text-amber-300 font-bold">
+                {gameMode.toUpperCase()} // {humanCount}P + {TOTAL_COMBATANTS - humanCount} AI
               </div>
             </div>
           </div>
 
-          {/* Right Loadout Selection Panel */}
-          <div className="flex flex-col justify-between p-5 lg:col-span-5">
-            <div>
-              {/* Player Slot Tabs */}
-              <div className="mb-4 flex items-center gap-2">
-                {Array.from({ length: humanCount }).map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      SoundFX.playMenuClick();
-                      setActiveGarageSlot(idx);
-                    }}
-                    className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-xs uppercase transition ${
-                      activeGarageSlot === idx
-                        ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-white'
-                        : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    <Users size={14} />
-                    P{idx + 1} UNIT
-                  </button>
-                ))}
+          {/* Right 5 Cols: Commander & Vehicle Dossier + 5-Unit Visual Grid */}
+          <div className="flex flex-col justify-between gap-5 bg-[#0D0F14] p-5 sm:p-6 lg:col-span-5">
+            <div className="space-y-4">
+              {/* Active Player Slot Selector */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {Array.from({ length: humanCount }).map((_, idx) => {
+                    const pCol = PLAYER_COLORS[idx] || '#F59E0B';
+                    const isSlotActive = activeGarageSlot === idx;
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => {
+                          SoundFX.playTabSwitch();
+                          setActiveGarageSlot(idx);
+                        }}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition ${
+                          isSlotActive
+                            ? 'border-white/30 bg-white/12 text-white shadow-sm'
+                            : 'border-white/10 bg-[#12141B] text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: pCol }}
+                        />
+                        <span>P{idx + 1} UNIT</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                  UNIT {focusedIdx + 1} / {FIRED_UP_VEHICLES.length}
+                </span>
               </div>
 
-              {/* 5 Distinct Vehicle Roster Cards */}
-              <div className="space-y-2.5">
-                {FIRED_UP_VEHICLES.map((veh, vIdx) => {
-                  const selected = playerVehicles[activeGarageSlot] === vIdx;
-                  return (
-                    <button
-                      key={veh.id}
-                      onClick={() => {
-                        SoundFX.playMenuClick();
-                        setPlayerVehicles((prev) => {
-                          const next = [...prev];
-                          next[activeGarageSlot] = vIdx;
-                          return next;
-                        });
-                      }}
-                      className={`flex w-full items-center gap-3.5 border p-2.5 text-left transition ${
-                        selected
-                          ? 'border-[#F59E0B] bg-[#F59E0B]/10 shadow-lg'
-                          : 'border-zinc-800 bg-[#11151B] hover:border-zinc-600'
-                      }`}
-                    >
-                      <img
-                        src={veh.portraitPath}
-                        alt={veh.driver}
-                        width={64}
-                        height={64}
-                        style={{ imageRendering: 'pixelated' }}
-                        className="h-14 w-14 shrink-0 border border-zinc-700 bg-zinc-950"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-mono text-xs font-bold uppercase text-white">
-                            {veh.name}
-                          </span>
-                          <span className="font-mono text-[10px] text-[#F59E0B]">
-                            HP {veh.maxHp}
-                          </span>
-                        </div>
-                        <div className="truncate font-mono text-[10px] text-zinc-400">
-                          {veh.driver}
-                        </div>
-                        <div className="mt-1.5 grid grid-cols-4 gap-1.5 font-mono text-[9px] text-zinc-400">
-                          <div>SPD {veh.speedStat}</div>
-                          <div>ARM {veh.armorStat}</div>
-                          <div>FPW {veh.firepowerStat}</div>
-                          <div>HND {veh.handlingStat}</div>
-                        </div>
+              {/* Focused Commander & Chassis Dossier Card */}
+              <div className="rounded-2xl border border-white/10 bg-[#12141B] p-4 sm:p-5 space-y-4 shadow-xl">
+                <div className="flex items-start gap-4">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#090A0F] p-1">
+                    <img
+                      src={focusedSpec.portraitPath}
+                      alt={focusedSpec.driver}
+                      className="pixel-art h-full w-full object-contain"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F59E0B]">
+                        {focusedSpec.driver}
+                      </span>
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                        HP {focusedSpec.maxHp}
+                      </span>
+                    </div>
+                    <h2 className="mt-0.5 text-xl font-bold tracking-tight text-white">
+                      {focusedSpec.name}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                      {focusedSpec.tagline}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Visual Stat Bars */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-white/10 pt-3.5 font-mono text-[10px]">
+                  {[
+                    { label: 'SPEED', val: focusedSpec.speedStat, color: '#38BDF8' },
+                    { label: 'ARMOR', val: focusedSpec.armorStat, color: '#10B981' },
+                    { label: 'FIREPOWER', val: focusedSpec.firepowerStat, color: '#FF5500' },
+                    { label: 'HANDLING', val: focusedSpec.handlingStat, color: '#F59E0B' },
+                  ].map((st) => (
+                    <div key={st.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-zinc-400">
+                        <span>{st.label}</span>
+                        <span className="font-bold text-white">{st.val}</span>
                       </div>
-                    </button>
-                  );
-                })}
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${st.val}%`, backgroundColor: st.color }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5-Unit Visual Portrait Selector Strip */}
+              <div>
+                <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                  SELECT COMMANDER &amp; CHASSIS
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {FIRED_UP_VEHICLES.map((veh, vIdx) => {
+                    const selected = playerVehicles[activeGarageSlot] === vIdx;
+                    const shortDriver = veh.driver.split('//')[0].trim();
+                    return (
+                      <button
+                        key={veh.id}
+                        onClick={() => {
+                          SoundFX.playArcadeWheel();
+                          setPlayerVehicles((prev) => {
+                            const next = [...prev];
+                            next[activeGarageSlot] = vIdx;
+                            return next;
+                          });
+                        }}
+                        className={`group flex flex-col items-center rounded-xl border p-2 text-center transition ${
+                          selected
+                            ? 'border-[#F59E0B] bg-[#F59E0B]/15 ring-1 ring-[#F59E0B]/50 -translate-y-0.5'
+                            : 'border-white/10 bg-[#12141B] hover:border-white/35'
+                        }`}
+                      >
+                        <div className="aspect-square w-full overflow-hidden rounded-lg bg-[#090A0F] p-1">
+                          <img
+                            src={veh.portraitPath}
+                            alt={veh.driver}
+                            className="pixel-art h-full w-full object-contain transition-transform duration-150 group-hover:scale-105"
+                          />
+                        </div>
+                        <span className="mt-1.5 w-full truncate font-mono text-[10px] font-bold text-white">
+                          {shortDriver}
+                        </span>
+                        <span className="w-full truncate font-mono text-[8.5px] text-zinc-400">
+                          {veh.name.split(' ')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
             <button
               onClick={() => {
-                SoundFX.playCoinInsert();
+                SoundFX.playFanfare();
                 setPhase('lobby_vote');
               }}
-              className="mt-5 flex w-full items-center justify-center gap-2 border border-[#F59E0B] bg-[#F59E0B] py-3.5 font-mono text-sm font-black uppercase tracking-[0.2em] text-black transition hover:bg-[#FBBF24]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#0B0C10] shadow-lg transition hover:bg-zinc-100 active:scale-[0.98]"
             >
-              <MapPin size={18} weight="bold" />
-              DEPLOY TO SECTOR BRIEFING
+              <MapPin size={17} weight="bold" />
+              <span>DEPLOY TO SECTOR BRIEFING</span>
+              <span className="rounded bg-[#0B0C10]/10 px-1.5 py-0.5 text-[10px]">ENTER</span>
             </button>
           </div>
         </div>
@@ -2168,23 +2252,23 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
   // --- PHASE 2: SECTOR VOTE ---
   if (phase === 'lobby_vote') {
     return (
-      <div className="flex min-h-[100dvh] w-full flex-col justify-between bg-[#0B0D10] p-6 text-zinc-100">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+      <div className="flex min-h-[100dvh] w-full flex-col justify-between bg-[#0B0C10] p-6 text-zinc-100 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <button
             onClick={() => {
-              SoundFX.playMenuClick();
+              SoundFX.playTabSwitch();
               setPhase('lobby_garage');
             }}
-            className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-3.5 py-2 font-mono text-xs uppercase text-zinc-200 hover:border-[#F59E0B]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 font-mono text-xs font-semibold text-zinc-200 hover:bg-white/[0.1] hover:text-white transition"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={15} weight="bold" />
             BACK TO HANGAR
           </button>
           <div className="text-right">
-            <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#F59E0B]">
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#FF5500]">
               WARZONE SELECTION // 2080M OPERATIONS
             </div>
-            <div className="font-mono text-sm font-bold uppercase text-white">
+            <div className="text-sm font-bold uppercase text-white">
               MODE: {gameMode.toUpperCase()} // {humanCount}P + {TOTAL_COMBATANTS - humanCount} AI BOTS
             </div>
           </div>
@@ -2197,43 +2281,43 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
               <button
                 key={arena.id}
                 onClick={() => {
-                  SoundFX.playMenuClick();
+                  SoundFX.playArcadeWheel();
                   setSelectedArenaIdx(idx);
                 }}
-                className={`flex flex-col justify-between border p-5 text-left transition ${
+                className={`flex flex-col justify-between rounded-2xl border-2 p-5 text-left transition ${
                   active
-                    ? 'border-[#F59E0B] bg-[#151A22] shadow-2xl'
-                    : 'border-zinc-800 bg-[#0F1318] hover:border-zinc-600'
+                    ? 'border-[#F59E0B] bg-[#141720] shadow-2xl ring-2 ring-[#F59E0B]/30'
+                    : 'border-white/10 bg-[#11131A] hover:border-white/35'
                 }`}
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#F59E0B]">
+                    <span className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F59E0B]">
                       {arena.zoneTag}
                     </span>
                     <div className="flex gap-1">
                       <span
-                        className="h-3.5 w-3.5 border border-zinc-700"
+                        className="h-3.5 w-3.5 rounded-sm border border-white/15"
                         style={{ backgroundColor: arena.groundLowColor }}
                       />
                       <span
-                        className="h-3.5 w-3.5 border border-zinc-700"
+                        className="h-3.5 w-3.5 rounded-sm border border-white/15"
                         style={{ backgroundColor: arena.groundMidColor }}
                       />
                       <span
-                        className="h-3.5 w-3.5 border border-zinc-700"
+                        className="h-3.5 w-3.5 rounded-sm border border-white/15"
                         style={{ backgroundColor: arena.groundHighColor }}
                       />
                     </div>
                   </div>
-                  <h2 className="text-lg font-black uppercase text-white">{arena.name}</h2>
+                  <h2 className="text-xl font-bold tracking-tight text-white">{arena.name}</h2>
                   <p className="mt-2 font-mono text-xs leading-relaxed text-zinc-400">
                     {arena.subtitle}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-zinc-800 pt-3 font-mono text-[11px] uppercase tracking-wider text-zinc-300">
-                  {active ? '>> SELECTED DROP ZONE' : 'CLICK TO SELECT SECTOR'}
+                <div className="mt-5 border-t border-white/10 pt-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                  {active ? 'SELECTED DROP ZONE' : 'SELECT SECTOR'}
                 </div>
               </button>
             );
@@ -2247,10 +2331,10 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
             setResetToken((t) => t + 1);
             setPhase('combat');
           }}
-          className="flex w-full items-center justify-center gap-2 border border-[#F59E0B] bg-[#F59E0B] py-4 font-mono text-base font-black uppercase tracking-[0.24em] text-black transition hover:bg-[#FBBF24]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-4 font-mono text-sm font-bold uppercase tracking-[0.2em] text-[#0B0C10] shadow-lg transition hover:bg-zinc-100 active:scale-[0.98]"
         >
-          <Fire size={20} weight="fill" />
-          COMMENCE COMBAT DROP
+          <Fire size={20} weight="fill" className="text-[#FF5500]" />
+          <span>COMMENCE COMBAT DROP</span>
         </button>
       </div>
     );

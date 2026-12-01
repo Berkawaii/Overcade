@@ -284,7 +284,7 @@ export const ChronoKnightsGame: React.FC<ChronoKnightsGameProps> = ({
       const curIdx = CLASS_LIST.indexOf(next[slot]);
       const newIdx = (curIdx + delta + CLASS_LIST.length) % CLASS_LIST.length;
       next[slot] = CLASS_LIST[newIdx];
-      SoundFX.playMenuClick();
+      SoundFX.playArcadeWheel();
       if (engineRef.current) {
         engineRef.current.setPlayerClass(slot, next[slot]);
       }
@@ -413,16 +413,16 @@ export const ChronoKnightsGame: React.FC<ChronoKnightsGameProps> = ({
         <div className="flex items-center gap-2 pointer-events-auto shrink-0">
           <button
             onClick={onExitGame}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#121215]/90 hover:bg-[#1A1A20] border border-white/10 text-white/90 hover:text-white transition-all active:scale-[0.98] shadow-lg backdrop-blur-md text-xs font-semibold whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#11131A]/90 hover:bg-white/12 border border-white/12 text-zinc-200 hover:text-white transition-all active:scale-[0.98] shadow-lg backdrop-blur-md text-xs font-semibold whitespace-nowrap"
           >
             <ArrowLeft size={15} weight="bold" />
-            <span>EXIT TO OS</span>
+            <span>OVERCADE HUB</span>
           </button>
 
           {phase === 'world' && (
             <button
               onClick={() => setPhase('lobby_select')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#121215]/90 hover:bg-[#1A1A20] border border-white/10 text-white/90 hover:text-white transition-all active:scale-[0.98] shadow-lg backdrop-blur-md text-xs font-semibold whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#11131A]/90 hover:bg-white/12 border border-white/12 text-zinc-200 hover:text-white transition-all active:scale-[0.98] shadow-lg backdrop-blur-md text-xs font-semibold whitespace-nowrap"
             >
               <ArrowsClockwise size={15} weight="bold" />
               <span>HERO SELECT</span>
@@ -432,7 +432,7 @@ export const ChronoKnightsGame: React.FC<ChronoKnightsGameProps> = ({
           <div
             className={`${
               phase === 'world' ? 'hidden 2xl:flex' : 'flex'
-            } px-3 py-1.5 rounded-xl bg-[#121215]/90 border border-white/10 backdrop-blur-md items-center gap-2 text-xs whitespace-nowrap`}
+            } px-3.5 py-1.5 rounded-full bg-[#11131A]/90 border border-white/12 backdrop-blur-md items-center gap-2 text-xs whitespace-nowrap`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-['JetBrains_Mono'] font-bold text-white tracking-wider">

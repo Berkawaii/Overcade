@@ -98,130 +98,133 @@ export const LiveGamepadInspector: React.FC = () => {
   }, [inspectedSlot]);
 
   return (
-    <div className="double-bezel-outer">
-      <div className="double-bezel-inner px-5 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* Left: Protocol Title, 4-Player Slot Selector & Status */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#07070A] text-[#FF5500]">
-              <GameController size={22} weight="duotone" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F4F4F5]">
-                  8-BYTE BINARY TELEMETRY BUS
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                    phase === 'connected_p2p'
-                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-white/5 text-[#A1A1AA] border border-white/10'
-                  }`}
-                >
-                  {phase === 'connected_p2p'
-                    ? `${connectedCount}/4 PADS ACTIVE`
-                    : 'STANDBY'}
-                </span>
-
-                {/* 4-Slot Selector Pills */}
-                <div className="flex items-center gap-1 ml-1">
-                  {[0, 1, 2, 3].map((slotIdx) => {
-                    const isOnline = connectedSlots[slotIdx];
-                    const isSelected = inspectedSlot === slotIdx;
-                    const color = PLAYER_COLORS[slotIdx];
-                    return (
-                      <button
-                        key={slotIdx}
-                        type="button"
-                        onClick={() => setInspectedSlot(slotIdx)}
-                        className="rounded px-2 py-0.5 font-mono text-[10px] font-bold transition-colors border"
-                        style={{
-                          borderColor: isSelected ? color : 'rgba(255,255,255,0.12)',
-                          backgroundColor: isSelected ? `${color}22` : '#07070A',
-                          color: isOnline ? color : '#71717A',
-                        }}
-                        title={`Player ${slotIdx + 1} Telemetry Channel`}
-                      >
-                        P{slotIdx + 1}
-                        {isOnline ? '●' : ''}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#A1A1AA]">
-                <span className="inline-flex items-center gap-1">
-                  <Cpu size={13} className="text-[#FF5500]" />
-                  P{inspectedSlot + 1} PACKET:{' '}
-                  <strong ref={hexBytesRef} className="text-[#F4F4F5]">
-                    01 00 00 00 00 00 00 00
-                  </strong>
-                </span>
-                <span>
-                  SEQ: <strong ref={seqRef} className="text-[#FF5500]">#00000</strong>
-                </span>
-                <span className="hidden sm:inline" ref={axesTextRef}>
-                  L(0.00, 0.00) R(0.00, 0.00)
-                </span>
-              </div>
-            </div>
+    <div className="rounded-xl border border-white/10 bg-[#0D0F15] px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Left: Protocol Title, 4-Player Slot Selector & Status */}
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#090A0F] text-[#FF5500]">
+            <GameController size={22} weight="duotone" />
           </div>
-
-          {/* Center: Dual Analog Stick Visualizer + 8 Button Bitmask */}
-          <div className="flex items-center gap-4">
-            {/* Left Stick Reticle */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#07070A]">
-                <div className="absolute h-px w-full bg-white/10" />
-                <div className="absolute h-full w-px bg-white/10" />
-                <div
-                  ref={leftDotRef}
-                  className="h-3 w-3 rounded-full bg-[#FF5500] will-change-transform"
-                />
-              </div>
-              {/* Right Stick Reticle */}
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#07070A]">
-                <div className="absolute h-px w-full bg-white/10" />
-                <div className="absolute h-full w-px bg-white/10" />
-                <div
-                  ref={rightDotRef}
-                  className="h-3 w-3 rounded-full bg-emerald-400 will-change-transform"
-                />
-              </div>
-            </div>
-
-            {/* 8-Bit Button Bitmask */}
-            <div className="grid grid-cols-4 gap-1.5 font-mono text-[10px] font-bold">
-              {(['A', 'B', 'X', 'Y', 'L1', 'R1', 'START', 'SELECT'] as const).map((btn) => (
-                <span
-                  key={btn}
-                  ref={btnRefs[btn]}
-                  className="flex h-6 min-w-[38px] items-center justify-center rounded border border-white/10 bg-[#07070A] px-1.5 text-[#A1A1AA]"
-                >
-                  {btn}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: Network & Quota Counters */}
-          <div className="flex items-center gap-4 border-l border-white/10 pl-4 font-mono text-xs">
-            <div>
-              <div className="text-[10px] text-[#A1A1AA]">PACKET RATE</div>
-              <div className="flex items-center gap-1 font-bold text-[#F4F4F5]">
-                <Pulse size={14} className="text-[#FF5500]" />
-                {packetsPerSecond} Hz ({packetsReceived} pkt)
-              </div>
-            </div>
-            <div className="hidden lg:block">
-              <div className="text-[10px] text-[#A1A1AA]">SIGNALING BUS</div>
-              <div
-                className={`font-bold ${
-                  firestoreListenersActive ? 'text-amber-400' : 'text-emerald-400'
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F4F4F5]">
+                8-BYTE BINARY TELEMETRY BUS
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                  phase === 'connected_p2p'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    : 'bg-white/5 text-[#A1A1AA] border border-white/10'
                 }`}
               >
-                {firestoreListenersActive ? 'SLOT OPEN' : 'P2P ISOLATED'}
+                {phase === 'connected_p2p'
+                  ? `${connectedCount}/4 PADS ACTIVE`
+                  : 'STANDBY'}
+              </span>
+
+              {/* 4-Slot Selector Pills */}
+              <div className="flex items-center gap-1 ml-1">
+                {[0, 1, 2, 3].map((slotIdx) => {
+                  const isOnline = connectedSlots[slotIdx];
+                  const isSelected = inspectedSlot === slotIdx;
+                  const color = PLAYER_COLORS[slotIdx];
+                  return (
+                    <button
+                      key={slotIdx}
+                      type="button"
+                      onClick={() => setInspectedSlot(slotIdx)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold transition-colors border"
+                      style={{
+                        borderColor: isSelected ? color : 'rgba(255,255,255,0.12)',
+                        backgroundColor: isSelected ? `${color}22` : '#090A0F',
+                        color: isOnline ? color : '#71717A',
+                      }}
+                      title={`Player ${slotIdx + 1} Telemetry Channel`}
+                    >
+                      <span>P{slotIdx + 1}</span>
+                      {isOnline && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: color }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#A1A1AA]">
+              <span className="inline-flex items-center gap-1">
+                <Cpu size={13} className="text-[#FF5500]" />
+                P{inspectedSlot + 1} PACKET:{' '}
+                <strong ref={hexBytesRef} className="text-[#F4F4F5]">
+                  01 00 00 00 00 00 00 00
+                </strong>
+              </span>
+              <span>
+                SEQ: <strong ref={seqRef} className="text-[#FF5500]">#00000</strong>
+              </span>
+              <span className="hidden sm:inline" ref={axesTextRef}>
+                L(0.00, 0.00) R(0.00, 0.00)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Center: Dual Analog Stick Visualizer + 8 Button Bitmask */}
+        <div className="flex items-center gap-4">
+          {/* Left Stick Reticle */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#090A0F]">
+              <div className="absolute h-px w-full bg-white/10" />
+              <div className="absolute h-full w-px bg-white/10" />
+              <div
+                ref={leftDotRef}
+                className="h-3 w-3 rounded-full bg-[#FF5500] will-change-transform"
+              />
+            </div>
+            {/* Right Stick Reticle */}
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#090A0F]">
+              <div className="absolute h-px w-full bg-white/10" />
+              <div className="absolute h-full w-px bg-white/10" />
+              <div
+                ref={rightDotRef}
+                className="h-3 w-3 rounded-full bg-emerald-400 will-change-transform"
+              />
+            </div>
+          </div>
+
+          {/* 8-Bit Button Bitmask */}
+          <div className="grid grid-cols-4 gap-1.5 font-mono text-[10px] font-bold">
+            {(['A', 'B', 'X', 'Y', 'L1', 'R1', 'START', 'SELECT'] as const).map((btn) => (
+              <span
+                key={btn}
+                ref={btnRefs[btn]}
+                className="flex h-6 min-w-[38px] items-center justify-center rounded border border-white/10 bg-[#090A0F] px-1.5 text-[#A1A1AA]"
+              >
+                {btn}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Network & Quota Counters */}
+        <div className="flex items-center gap-4 border-l border-white/10 pl-4 font-mono text-xs">
+          <div>
+            <div className="text-[10px] text-[#A1A1AA]">PACKET RATE</div>
+            <div className="flex items-center gap-1 font-bold text-[#F4F4F5]">
+              <Pulse size={14} className="text-[#FF5500]" />
+              {packetsPerSecond} Hz ({packetsReceived} pkt)
+            </div>
+          </div>
+          <div className="hidden lg:block">
+            <div className="text-[10px] text-[#A1A1AA]">SIGNALING BUS</div>
+            <div
+              className={`font-bold ${
+                firestoreListenersActive ? 'text-amber-400' : 'text-emerald-400'
+              }`}
+            >
+              {firestoreListenersActive ? 'SLOT OPEN' : 'P2P ISOLATED'}
             </div>
           </div>
         </div>

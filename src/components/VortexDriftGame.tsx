@@ -2327,10 +2327,10 @@ export const VortexDriftGame: React.FC<VortexDriftGameProps> = ({
             <button
               type="button"
               onClick={onExitGame}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#09090B]/90 px-4 py-2 font-mono text-xs font-bold text-[#F4F4F5] hover:border-[#FF5500]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#11131A]/90 px-4 py-2 font-mono text-xs font-bold text-[#F4F4F5] hover:border-[#FF5500] transition"
             >
               <ArrowLeft size={15} weight="bold" />
-              <span>EXIT TO DECK</span>
+              <span>OVERCADE HUB</span>
             </button>
             <div>
               <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF5500]">
@@ -2402,17 +2402,17 @@ export const VortexDriftGame: React.FC<VortexDriftGameProps> = ({
               const pColor = PLAYER_COLORS[slotIdx];
 
               return (
-                <div key={slotIdx} className="double-bezel-outer">
-                  <div
-                    className="double-bezel-inner p-3.5 space-y-2.5 transition-all"
-                    style={{
-                      borderColor: isReady
-                        ? '#10B981'
-                        : isHuman
-                        ? pColor
-                        : 'rgba(255,255,255,0.08)',
-                    }}
-                  >
+                <div
+                  key={slotIdx}
+                  className="rounded-2xl border bg-[#11131A]/85 backdrop-blur-xl p-4 space-y-2.5 shadow-xl transition-all"
+                  style={{
+                    borderColor: isReady
+                      ? '#10B981'
+                      : isHuman
+                      ? pColor
+                      : 'rgba(255,255,255,0.1)',
+                  }}
+                >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span
@@ -2542,7 +2542,6 @@ export const VortexDriftGame: React.FC<VortexDriftGameProps> = ({
                       {isReady ? 'VEHICLE LOCKED [B CANCEL]' : 'CONFIRM VEHICLE [A]'}
                     </button>
                   </div>
-                </div>
               );
             })}
           </div>

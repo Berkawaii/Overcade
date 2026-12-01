@@ -556,32 +556,32 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
     const effectiveAssign = mode === 'arcade' ? 'p1' : assignTarget;
 
     return (
-      <div className="relative h-[100dvh] w-full overflow-y-auto bg-[#07070D] text-[#F8FAFC] flex flex-col justify-between p-3 sm:p-5 select-none">
+      <div className="relative min-h-[100dvh] w-full overflow-y-auto bg-[#0B0C10] text-[#F8FAFC] flex flex-col justify-between p-4 sm:p-6 select-none">
         {/* Background Atmospheric Radial Glow */}
         <div
-          className="pointer-events-none fixed inset-0 opacity-45"
+          className="pointer-events-none fixed inset-0 opacity-40"
           style={{
             background:
-              'radial-gradient(circle at 20% 25%, rgba(225,29,72,0.28), transparent 45%), radial-gradient(circle at 80% 25%, rgba(0,229,255,0.22), transparent 45%)',
+              'radial-gradient(circle at 18% 22%, rgba(225,29,72,0.22), transparent 46%), radial-gradient(circle at 82% 22%, rgba(6,182,212,0.18), transparent 46%)',
           }}
         />
 
         {/* Top Bar */}
-        <header className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 border-b-2 border-white/15 pb-2.5">
-          <div className="flex items-center gap-3">
+        <header className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={onExitGame}
-              className="arcade-cut-sm inline-flex items-center gap-2 border-2 border-white/25 bg-[#121420] px-4 py-2 font-mono text-xs font-black text-[#F8FAFC] shadow-[3px_3px_0_#000] hover:border-[#FF5500]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 font-mono text-xs font-semibold text-zinc-200 hover:bg-white/[0.1] hover:text-white transition"
             >
-              <ArrowLeft size={16} weight="bold" />
-              <span>ARCADE DECK</span>
+              <ArrowLeft size={15} weight="bold" />
+              <span>OVERCADE HUB</span>
             </button>
             <div>
-              <div className="font-mono text-[10px] font-black uppercase tracking-[0.26em] text-amber-400 arcade-text-shadow">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#FF5500]">
                 OVERCADE CPS-2 FIGHTING SYSTEM // 60 FPS
               </div>
-              <h1 className="text-xl sm:text-3xl font-black italic tracking-tight text-white arcade-text-shadow">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 STRIKE BREAKER &apos;98 // NEON FIST
               </h1>
             </div>
@@ -591,7 +591,7 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             <button
               type="button"
               onClick={onOpenPairing}
-              className="arcade-cut-sm inline-flex items-center gap-2 border-2 border-emerald-400/70 bg-emerald-950/60 px-3.5 py-1.5 font-mono text-xs font-black text-emerald-300 shadow-[3px_3px_0_#000]"
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3.5 py-2 font-mono text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
             >
               <QrCode size={15} />
               <span>
@@ -601,7 +601,7 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             <button
               type="button"
               onClick={toggleMute}
-              className="arcade-cut-sm flex h-9 w-9 items-center justify-center border-2 border-white/25 bg-[#121420] text-white shadow-[3px_3px_0_#000] hover:border-[#FF5500]"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-zinc-200 hover:bg-white/[0.1] hover:text-white transition"
               title="Mute / Unmute"
             >
               {muted ? <SpeakerSlash size={16} /> : <SpeakerHigh size={16} />}
@@ -609,7 +609,7 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             <button
               type="button"
               onClick={handleStartSelectedMatch}
-              className="arcade-cut-sm inline-flex items-center gap-2 border-2 border-amber-300 bg-gradient-to-r from-[#FF5500] to-[#E11D48] px-6 py-2 font-mono text-xs font-black tracking-wider text-white shadow-[4px_4px_0_#000] hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 font-mono text-xs font-bold tracking-wider text-[#0B0C10] shadow-lg hover:bg-zinc-100 active:scale-[0.98] transition"
             >
               <Play size={15} weight="fill" />
               <span>START FIGHT [ENTER]</span>
@@ -618,16 +618,16 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
         </header>
 
         {/* Main Selector Matrix */}
-        <main className="relative z-10 mx-auto my-2.5 w-full max-w-[1440px] space-y-3">
+        <main className="relative z-10 mx-auto my-4 w-full max-w-[1440px] space-y-4">
           {/* Mode Selector Tabs */}
-          <div className="arcade-cut flex flex-wrap items-center justify-between gap-2 border-2 border-white/20 bg-[#0B0D18] px-4 py-2 font-mono text-xs shadow-[4px_4px_0_#000]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-amber-400 font-black uppercase mr-1">MODE:</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12141B]/90 backdrop-blur-xl px-4 py-2.5 font-mono text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-zinc-400 font-bold uppercase mr-1.5">MODE</span>
               {(
                 [
-                  ['arcade', 'ARCADE LADDER (VS CPU + BOSS)'],
-                  ['versus', '1v1 VERSUS (2P LOCAL / PADS)'],
-                  ['training', 'TRAINING DOJO (HITBOX + METER)'],
+                  ['arcade', 'ARCADE LADDER'],
+                  ['versus', '1v1 VERSUS'],
+                  ['training', 'TRAINING DOJO'],
                 ] as const
               ).map(([mId, mLabel]) => (
                 <button
@@ -637,64 +637,64 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                     StrikeBreakerAudio.playUiMove();
                     setMode(mId);
                   }}
-                  className={`arcade-cut-sm border-2 px-3.5 py-1 font-black transition ${
+                  className={`rounded-full px-3.5 py-1.5 font-bold transition ${
                     mode === mId
-                      ? 'border-amber-200 bg-[#FF5500] text-black shadow-[2px_2px_0_#000]'
-                      : 'border-white/20 bg-[#141728] text-zinc-200 hover:border-white/60'
+                      ? 'bg-white text-[#0B0C10] shadow-sm'
+                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
                   }`}
                 >
                   {mLabel}
                 </button>
               ))}
             </div>
-            <div className="text-[11px] font-bold text-zinc-300">
+            <div className="text-[11px] font-medium text-zinc-400">
               {connectedSlots[0] || connectedSlots[1]
-                ? 'Phone Gamepad Ready: Direction+L1 Special | R1 Super'
-                : 'Keyboard: WASD + E/R Punch | Space/Shift Kick | Q Special | F Super'}
+                ? 'Phone Pad: Direction+L1 Special | R1 Super'
+                : 'Keyboard: WASD Move | E/R Punch | Space/Shift Kick | Q Special | F Super'}
             </div>
           </div>
 
           {/* Fighter Preview Cards (P1 Left vs P2 Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* P1 Side */}
-            <div className="arcade-cut lg:col-span-5 border-2 border-rose-500 bg-[#0B0D18] p-3.5 flex flex-col justify-between gap-2.5 shadow-[5px_5px_0_#000]">
-              <div className="flex items-center justify-between font-mono text-xs border-b border-rose-500/30 pb-1.5">
-                <span className="border border-white/80 bg-rose-600 px-2.5 py-0.5 font-black text-white shadow-[2px_2px_0_#000]">
+            <div className="lg:col-span-5 rounded-2xl border border-rose-500/35 bg-[#12141B]/90 backdrop-blur-xl p-4 flex flex-col justify-between gap-3 shadow-xl">
+              <div className="flex items-center justify-between font-mono text-xs border-b border-white/10 pb-2">
+                <span className="rounded-full bg-rose-500/20 border border-rose-400/40 px-2.5 py-0.5 font-bold text-rose-300">
                   PLAYER 1
                 </span>
-                <span className="text-[10px] font-bold text-zinc-300">
+                <span className="text-[11px] text-zinc-400">
                   {p1Spec.origin} // HP {p1Spec.hpMax}
                 </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-3.5">
+              <div className="flex flex-col sm:flex-row items-center gap-4">
                 <div
-                  className="arcade-cut-sm relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 overflow-hidden border-2 bg-black shadow-[4px_4px_0_#000]"
+                  className="relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 overflow-hidden rounded-xl border-2 bg-[#07080D] shadow-lg"
                   style={{ borderColor: p1Spec.palette.aura }}
                 >
                   <img
                     src={p1Spec.portraitUrl}
                     alt={p1Spec.name}
-                    className="pixel-art h-full w-full object-cover"
+                    className="pixel-art h-full w-full object-cover object-top"
                   />
                 </div>
 
-                <div className="flex-1 w-full space-y-1.5">
+                <div className="flex-1 w-full space-y-2">
                   <div>
                     <div
-                      className="font-mono text-[10px] font-black tracking-[0.16em]"
+                      className="font-mono text-[10px] font-bold tracking-[0.16em]"
                       style={{ color: p1Spec.palette.aura }}
                     >
                       {p1Spec.archetype}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-black italic tracking-tight text-white arcade-text-shadow">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                       {p1Spec.name}
                     </h2>
-                    <p className="font-mono text-[11px] font-bold text-zinc-300">{p1Spec.subtitle}</p>
+                    <p className="font-mono text-[11px] text-zinc-400">{p1Spec.subtitle}</p>
                   </div>
 
                   {/* Special Moves Reference */}
-                  <div className="space-y-0.5 border-2 border-white/15 bg-[#06070D] p-2 font-mono text-[10.5px]">
+                  <div className="space-y-1 rounded-xl border border-white/8 bg-[#090A0F]/90 p-2.5 font-mono text-[10.5px]">
                     {(['special_1', 'special_2', 'special_3', 'super_art'] as const).map(
                       (mvKey) => {
                         const mv = p1Spec.moves[mvKey];
@@ -706,13 +706,13 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                             <span
                               className={
                                 mvKey === 'super_art'
-                                  ? 'font-black text-amber-300'
-                                  : 'font-bold text-zinc-100'
+                                  ? 'font-bold text-amber-300'
+                                  : 'font-semibold text-zinc-200'
                               }
                             >
                               {mv.name}
                             </span>
-                            <span className="text-[10px] text-zinc-400">{mv.commandHint}</span>
+                            <span className="text-[10px] text-zinc-500">{mv.commandHint}</span>
                           </div>
                         );
                       }
@@ -723,11 +723,11 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             </div>
 
             {/* Center VS Badge */}
-            <div className="lg:col-span-2 flex flex-col items-center justify-center gap-2 py-1">
-              <div className="arcade-cut flex h-16 w-16 items-center justify-center border-2 border-amber-300 bg-gradient-to-br from-[#FF5500] via-[#E11D48] to-[#7C3AED] shadow-[4px_4px_0_#000]">
-                <span className="font-mono text-2xl font-black italic text-white arcade-text-shadow">VS</span>
+            <div className="lg:col-span-2 flex flex-col items-center justify-center gap-2.5 py-1">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#FF5500] via-[#E11D48] to-[#7C3AED] shadow-[0_12px_32px_rgba(225,29,72,0.35)]">
+                <span className="font-mono text-2xl font-black italic text-white">VS</span>
               </div>
-              <div className="text-center font-mono text-[10px] font-black text-amber-300 uppercase tracking-widest arcade-text-shadow">
+              <div className="text-center font-mono text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
                 {mode === 'arcade'
                   ? '3-STAGE LADDER'
                   : mode === 'versus'
@@ -737,19 +737,19 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
               <button
                 type="button"
                 onClick={handleStartSelectedMatch}
-                className="arcade-cut-sm w-full border-2 border-amber-300 bg-[#FF5500] px-3 py-2 font-mono text-xs font-black text-black shadow-[3px_3px_0_#000] hover:brightness-110 transition"
+                className="w-full rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E11D48] px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-white shadow-lg hover:brightness-110 active:scale-[0.98] transition"
               >
-                FIGHT NOW!
+                FIGHT NOW
               </button>
             </div>
 
             {/* P2 / Rival Side */}
-            <div className="arcade-cut lg:col-span-5 border-2 border-cyan-400 bg-[#0B0D18] p-3.5 flex flex-col justify-between gap-2.5 shadow-[5px_5px_0_#000]">
-              <div className="flex items-center justify-between font-mono text-xs border-b border-cyan-400/30 pb-1.5">
-                <span className="text-[10px] font-bold text-zinc-300">
+            <div className="lg:col-span-5 rounded-2xl border border-cyan-400/35 bg-[#12141B]/90 backdrop-blur-xl p-4 flex flex-col justify-between gap-3 shadow-xl">
+              <div className="flex items-center justify-between font-mono text-xs border-b border-white/10 pb-2">
+                <span className="text-[11px] text-zinc-400">
                   {p2Spec.origin} // HP {p2Spec.hpMax}
                 </span>
-                <span className="border border-white/80 bg-cyan-600 px-2.5 py-0.5 font-black text-white shadow-[2px_2px_0_#000]">
+                <span className="rounded-full bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-0.5 font-bold text-cyan-300">
                   {mode === 'arcade'
                     ? 'CPU RIVAL'
                     : mode === 'training'
@@ -758,33 +758,33 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row-reverse items-center gap-3.5">
+              <div className="flex flex-col sm:flex-row-reverse items-center gap-4">
                 <div
-                  className="arcade-cut-sm relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 overflow-hidden border-2 bg-black shadow-[4px_4px_0_#000]"
+                  className="relative h-36 w-36 sm:h-40 sm:w-40 shrink-0 overflow-hidden rounded-xl border-2 bg-[#07080D] shadow-lg"
                   style={{ borderColor: p2Spec.palette.aura }}
                 >
                   <img
                     src={p2Spec.portraitUrl}
                     alt={p2Spec.name}
-                    className="pixel-art h-full w-full object-cover"
+                    className="pixel-art h-full w-full object-cover object-top"
                   />
                 </div>
 
-                <div className="flex-1 w-full space-y-1.5 text-left sm:text-right">
+                <div className="flex-1 w-full space-y-2 text-left sm:text-right">
                   <div>
                     <div
-                      className="font-mono text-[10px] font-black tracking-[0.16em]"
+                      className="font-mono text-[10px] font-bold tracking-[0.16em]"
                       style={{ color: p2Spec.palette.aura }}
                     >
                       {p2Spec.archetype}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-black italic tracking-tight text-white arcade-text-shadow">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                       {p2Spec.name}
                     </h2>
-                    <p className="font-mono text-[11px] font-bold text-zinc-300">{p2Spec.subtitle}</p>
+                    <p className="font-mono text-[11px] text-zinc-400">{p2Spec.subtitle}</p>
                   </div>
 
-                  <div className="space-y-0.5 border-2 border-white/15 bg-[#06070D] p-2 font-mono text-[10.5px] text-left">
+                  <div className="space-y-1 rounded-xl border border-white/8 bg-[#090A0F]/90 p-2.5 font-mono text-[10.5px] text-left">
                     {(['special_1', 'special_2', 'special_3', 'super_art'] as const).map(
                       (mvKey) => {
                         const mv = p2Spec.moves[mvKey];
@@ -796,13 +796,13 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                             <span
                               className={
                                 mvKey === 'super_art'
-                                  ? 'font-black text-amber-300'
-                                  : 'font-bold text-zinc-100'
+                                  ? 'font-bold text-amber-300'
+                                  : 'font-semibold text-zinc-200'
                               }
                             >
                               {mv.name}
                             </span>
-                            <span className="text-[10px] text-zinc-400">{mv.commandHint}</span>
+                            <span className="text-[10px] text-zinc-500">{mv.commandHint}</span>
                           </div>
                         );
                       }
@@ -813,25 +813,25 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             </div>
           </div>
 
-          {/* 90s Arcade 10-Fighter Portrait Roster Matrix */}
-          <div className="arcade-cut border-2 border-white/25 bg-[#090B14] p-3 shadow-[5px_5px_0_#000]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 font-mono text-xs">
-              <span className="font-black tracking-[0.2em] text-amber-300 arcade-text-shadow">
+          {/* 10-Fighter Square Portrait Roster Matrix */}
+          <div className="rounded-2xl border border-white/10 bg-[#12141B]/90 backdrop-blur-xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 font-mono text-xs">
+              <span className="font-bold tracking-[0.18em] text-zinc-200">
                 SELECT FIGHTER // {FIGHTER_LIST.length} CHALLENGERS
               </span>
               {mode !== 'arcade' ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-zinc-300">ASSIGN CLICK TO:</span>
+                  <span className="text-[10px] text-zinc-400">ASSIGN CLICK TO:</span>
                   <button
                     type="button"
                     onClick={() => {
                       StrikeBreakerAudio.playUiMove();
                       setAssignTarget('p1');
                     }}
-                    className={`border-2 px-3 py-0.5 text-[10px] font-black transition ${
+                    className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
                       effectiveAssign === 'p1'
-                        ? 'border-white bg-rose-600 text-white shadow-[2px_2px_0_#000]'
-                        : 'border-white/20 bg-[#141728] text-zinc-300'
+                        ? 'bg-rose-600 text-white'
+                        : 'border border-white/15 bg-white/[0.04] text-zinc-300'
                     }`}
                   >
                     1P SLOT
@@ -842,23 +842,23 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                       StrikeBreakerAudio.playUiMove();
                       setAssignTarget('p2');
                     }}
-                    className={`border-2 px-3 py-0.5 text-[10px] font-black transition ${
+                    className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
                       effectiveAssign === 'p2'
-                        ? 'border-white bg-cyan-500 text-black shadow-[2px_2px_0_#000]'
-                        : 'border-white/20 bg-[#141728] text-zinc-300'
+                        ? 'bg-cyan-500 text-[#0B0C10]'
+                        : 'border border-white/15 bg-white/[0.04] text-zinc-300'
                     }`}
                   >
                     {mode === 'training' ? 'DUMMY / 2P' : '2P SLOT'}
                   </button>
                 </div>
               ) : (
-                <span className="text-[10px] font-bold text-zinc-300">
+                <span className="text-[10px] text-zinc-400">
                   CLICK PORTRAIT TO PICK CHALLENGER (STAGE 3 BOSS: MALAKOR)
                 </span>
               )}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 lg:grid-cols-10 gap-2.5">
               {FIGHTER_LIST.map((f) => {
                 const isP1 = p1Fighter === f.id;
                 const isP2 = effectiveP2Id === f.id;
@@ -881,36 +881,34 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                         setP2Fighter(f.id);
                       }
                     }}
-                    className={`arcade-cut-sm group relative overflow-hidden border-2 text-left transition ${
+                    className={`group relative aspect-square w-full overflow-hidden rounded-xl border-2 bg-[#07080D] text-left transition ${
                       isP1 && isP2
-                        ? 'border-amber-300 shadow-[4px_4px_0_#000] ring-2 ring-amber-400/70'
+                        ? 'border-amber-400 ring-2 ring-amber-400/50 -translate-y-0.5'
                         : isP1
-                        ? 'border-rose-500 shadow-[4px_4px_0_#000] ring-1 ring-rose-400'
+                        ? 'border-rose-500 ring-2 ring-rose-500/40 -translate-y-0.5'
                         : isP2
-                        ? 'border-cyan-400 shadow-[4px_4px_0_#000] ring-1 ring-cyan-300'
-                        : 'border-white/25 hover:border-white shadow-[3px_3px_0_#000]'
+                        ? 'border-cyan-400 ring-2 ring-cyan-400/40 -translate-y-0.5'
+                        : 'border-white/12 hover:border-white/45'
                     }`}
                   >
-                    <div className="relative h-20 sm:h-24 w-full overflow-hidden bg-black">
-                      <img
-                        src={f.portraitUrl}
-                        alt={f.displayName}
-                        className="pixel-art h-full w-full object-cover transition duration-150 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black via-black/80 to-transparent" />
-                      <div className="absolute top-1 left-1 flex gap-1 font-mono text-[9px] font-black">
-                        {isP1 && (
-                          <span className="border border-white bg-rose-600 px-1.5 py-0.5 text-white shadow-[1px_1px_0_#000]">1P</span>
-                        )}
-                        {isP2 && (
-                          <span className="border border-black bg-cyan-400 px-1.5 py-0.5 text-black shadow-[1px_1px_0_#000]">
-                            {mode === 'arcade' ? 'CPU' : '2P'}
-                          </span>
-                        )}
-                      </div>
-                      <div className="absolute bottom-1 inset-x-1 text-center font-mono text-[10px] font-black tracking-wide text-white truncate arcade-text-shadow">
-                        {f.displayName}
-                      </div>
+                    <img
+                      src={f.portraitUrl}
+                      alt={f.displayName}
+                      className="pixel-art h-full w-full object-cover object-top transition duration-150 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#07080D] via-[#07080D]/80 to-transparent" />
+                    <div className="absolute top-1.5 left-1.5 flex gap-1 font-mono text-[9px] font-bold">
+                      {isP1 && (
+                        <span className="rounded bg-rose-600 px-1.5 py-0.5 text-white shadow">1P</span>
+                      )}
+                      {isP2 && (
+                        <span className="rounded bg-cyan-400 px-1.5 py-0.5 text-[#0B0C10] shadow">
+                          {mode === 'arcade' ? 'CPU' : '2P'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="absolute bottom-1.5 inset-x-1.5 text-center font-mono text-[10px] font-bold tracking-wide text-white truncate">
+                      {f.displayName}
                     </div>
                   </button>
                 );
@@ -918,10 +916,10 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
             </div>
           </div>
 
-          {/* 90s Stage Selector Grid + Random Stage Toggle */}
-          <div className="arcade-cut border-2 border-white/25 bg-[#090B14] p-3 shadow-[5px_5px_0_#000]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 font-mono text-xs">
-              <span className="font-black tracking-[0.2em] text-amber-300 arcade-text-shadow">
+          {/* 10 Arenas Stage Selector Grid + Random Stage Toggle */}
+          <div className="rounded-2xl border border-white/10 bg-[#12141B]/90 backdrop-blur-xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 font-mono text-xs">
+              <span className="font-bold tracking-[0.18em] text-zinc-200">
                 SELECT STAGE // {STAGE_LIST.length} ARENAS
               </span>
               <button
@@ -933,17 +931,17 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                     prev === 'random' ? activeStage : 'random'
                   );
                 }}
-                className={`arcade-cut-sm inline-flex items-center gap-1.5 border-2 px-3 py-1 text-[10px] font-black transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-bold transition ${
                   stageSelection === 'random'
-                    ? 'border-amber-200 bg-[#FF5500] text-black shadow-[3px_3px_0_#000]'
-                    : 'border-white/25 bg-[#141728] text-zinc-200 hover:border-amber-300'
+                    ? 'bg-[#FF5500] text-[#0B0C10]'
+                    : 'border border-white/12 bg-white/[0.05] text-zinc-200 hover:border-amber-300/60'
                 }`}
               >
                 <Shuffle size={13} weight="bold" />
                 <span>RANDOM STAGE</span>
                 {stageSelection === 'random' && (
-                  <span className="border border-black bg-amber-200 px-1.5 py-0.2 text-[9px] text-black">
-                    SHUFFLES EVERY MATCH
+                  <span className="rounded-full bg-[#0B0C10]/20 px-1.5 py-0.5 text-[9px]">
+                    AUTO
                   </span>
                 )}
               </button>
@@ -953,7 +951,7 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
               className={
                 STAGE_LIST.length <= 2
                   ? 'grid grid-cols-1 md:grid-cols-2 gap-3'
-                  : 'grid grid-cols-2 sm:grid-cols-5 gap-2'
+                  : 'grid grid-cols-2 sm:grid-cols-5 gap-2.5'
               }
             >
               {STAGE_LIST.map((st) => {
@@ -968,12 +966,12 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                       StrikeBreakerAudio.playUiMove();
                       setStageSelection(st.id);
                     }}
-                    className={`arcade-cut group relative overflow-hidden border-2 text-left transition ${
+                    className={`group relative overflow-hidden rounded-xl border-2 text-left transition ${
                       active
-                        ? 'border-[#FF5500] shadow-[5px_5px_0_#000]'
+                        ? 'border-[#FF5500] ring-2 ring-[#FF5500]/35'
                         : isRandom
-                        ? 'border-amber-400/50 hover:border-amber-300 shadow-[3px_3px_0_#000]'
-                        : 'border-white/20 hover:border-white/60 shadow-[3px_3px_0_#000]'
+                        ? 'border-amber-400/45 hover:border-amber-300'
+                        : 'border-white/10 hover:border-white/40'
                     }`}
                   >
                     <div
@@ -986,30 +984,27 @@ export const StrikeBreakerGame: React.FC<StrikeBreakerGameProps> = ({
                         alt={st.name}
                         className="pixel-art h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
-                      <div className="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1.5 font-mono text-[9px] font-black">
-                        <span
-                          className="border border-black px-2 py-0.5 text-black shadow-[2px_2px_0_#000] truncate"
-                          style={{ backgroundColor: isRandom ? '#FBBF24' : st.accentColor }}
-                        >
-                          {isRandom ? 'RANDOM POOL' : active ? 'STAGE SELECTED' : 'CLICK TO SELECT'}
-                        </span>
-                        {!compact && (
-                          <span className="border border-white/25 bg-black/85 px-2 py-0.5 text-zinc-100 truncate">
-                            {st.location}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07080D] via-[#07080D]/40 to-transparent" />
+                      {(active || isRandom) && (
+                        <div className="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1.5 font-mono text-[9px] font-bold">
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[#0B0C10] shadow truncate"
+                            style={{ backgroundColor: isRandom ? '#FBBF24' : st.accentColor }}
+                          >
+                            {isRandom ? 'RANDOM POOL' : 'SELECTED'}
                           </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                       <div className="absolute bottom-2 left-2.5 right-2.5">
                         <div
-                          className={`font-black italic text-white arcade-text-shadow truncate ${
+                          className={`font-bold text-white truncate ${
                             compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
                           }`}
                         >
                           {st.name}
                         </div>
                         {!compact && (
-                          <div className="font-mono text-[11px] font-bold text-zinc-200 arcade-text-shadow truncate">
+                          <div className="font-mono text-[11px] text-zinc-300 truncate">
                             {st.subtitle}
                           </div>
                         )}

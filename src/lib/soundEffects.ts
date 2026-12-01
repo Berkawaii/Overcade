@@ -214,8 +214,49 @@ class TacticalSoundEngine {
   }
 
   public playMenuClick(): void {
-    this.playTone(620, 'triangle', 0.045, 0.08, 880, 0);
-    this.playTone(1240, 'sine', 0.035, 0.04, 1560, 0.01);
+    // Refined double-layered glass tap (PS5 / Switch Console UI)
+    this.playTone(540, 'sine', 0.045, 0.07, 810, 0);
+    this.playTone(1080, 'triangle', 0.032, 0.035, 1480, 0.008);
+  }
+
+  public playTabSwitch(): void {
+    // Soft directional harmonic two-note chime for category/mode switches
+    this.playTone(440, 'sine', 0.06, 0.055, 587.33, 0);
+    this.playTone(880, 'triangle', 0.055, 0.03, 1174.66, 0.02);
+  }
+
+  public playModalOpen(): void {
+    // Gentle ascending glass swell when opening system drawers/modals
+    this.playNoiseBurst(0.08, 1800, 'bandpass', 0.025, 0);
+    this.playTone(392.0, 'sine', 0.14, 0.06, 523.25, 0);
+    this.playTone(587.33, 'triangle', 0.18, 0.045, 783.99, 0.035);
+  }
+
+  public playModalClose(): void {
+    // Dampened descending two-note close chime
+    this.playTone(523.25, 'sine', 0.1, 0.05, 349.23, 0);
+    this.playTone(392.0, 'triangle', 0.12, 0.035, 261.63, 0.03);
+  }
+
+  public playConsoleBoot(): void {
+    // PS2 / Xbox inspired warm deep sub-bass bloom + crystalline major-9th chord
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    this.playNoiseBurst(0.85, 680, 'lowpass', 0.05, 0);
+    this.playTone(55.0, 'sine', 1.75, 0.14, 82.41, 0);
+    this.playTone(110.0, 'triangle', 1.55, 0.07, 130.81, 0.08);
+
+    const padChord = [261.63, 392.0, 493.88, 587.33, 659.25, 783.99];
+    padChord.forEach((freq, idx) => {
+      const delay = 0.28 + idx * 0.075;
+      this.playTone(freq, 'sine', 1.45, 0.048, freq * 1.004, delay);
+      this.playTone(freq * 1.003, 'triangle', 1.2, 0.022, undefined, delay + 0.02);
+    });
+
+    // Final crystalline bell shimmer on core convergence
+    this.playTone(1046.5, 'sine', 0.9, 0.04, undefined, 1.08);
+    this.playTone(1567.98, 'sine', 0.8, 0.025, undefined, 1.16);
   }
 
   public playCoinInsert(): void {
@@ -226,9 +267,11 @@ class TacticalSoundEngine {
   }
 
   public playArcadeWheel(): void {
-    // Mechanical arcade wheel ratchet click
-    this.playNoiseBurst(0.025, 4200, 'bandpass', 0.08, 0);
-    this.playTone(740, 'triangle', 0.035, 0.06, 320, 0);
+    // Silky tactile console selector tick with organic micro pitch variation
+    const jitter = 0.97 + Math.random() * 0.06;
+    this.playNoiseBurst(0.018, 2800 * jitter, 'bandpass', 0.03, 0);
+    this.playTone(480 * jitter, 'sine', 0.042, 0.065, 340 * jitter, 0);
+    this.playTone(960 * jitter, 'triangle', 0.025, 0.025, 720 * jitter, 0.005);
   }
 
   public playCountdownBeep(isFinal = false): void {
@@ -357,11 +400,14 @@ class TacticalSoundEngine {
   }
 
   public playFanfare(): void {
-    const notes = [392.0, 523.25, 659.25, 783.99, 1046.5];
+    // Warm modern console launch chord (sub-bass swell + crystalline major-9th triad)
+    this.playNoiseBurst(0.22, 1200, 'lowpass', 0.04, 0);
+    this.playTone(130.81, 'sine', 0.65, 0.11, 130.81, 0);
+    const notes = [392.0, 493.88, 587.33, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
       const isLast = idx === notes.length - 1;
-      this.playTone(freq, 'triangle', isLast ? 0.55 : 0.14, 0.11, undefined, idx * 0.09);
-      this.playTone(freq * 0.5, 'sawtooth', isLast ? 0.5 : 0.12, 0.05, undefined, idx * 0.09);
+      this.playTone(freq, 'sine', isLast ? 0.65 : 0.18, 0.075, undefined, idx * 0.065);
+      this.playTone(freq * 1.5, 'triangle', isLast ? 0.55 : 0.14, 0.03, undefined, idx * 0.065 + 0.015);
     });
   }
 

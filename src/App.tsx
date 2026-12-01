@@ -3,9 +3,10 @@ import { auth, onAuthStateChanged, logoutConsole, type User } from './lib/fireba
 import { HostSignalingSession } from './lib/webrtcSignaling';
 import { GameEngineBridge } from './lib/gameEngineBridge';
 import { ControllerApp } from './components/ControllerApp';
-import { LoginScreen } from './components/LoginScreen';
+import { ConsoleBootSplash } from './components/ConsoleBootSplash';
 import { ConsoleDashboard } from './components/ConsoleDashboard';
 import { PairingModal } from './components/PairingModal';
+import { AccountModal } from './components/AccountModal';
 
 const Arena3DScene = lazy(() =>
   import('./components/Arena3DScene').then((m) => ({ default: m.Arena3DScene }))
@@ -52,8 +53,14 @@ function isControllerRoute(): boolean {
 export const App: React.FC = () => {
   const [isMobileController] = useState<boolean>(() => isControllerRoute());
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-  const [guestMode, setGuestMode] = useState(false);
+  const [showBootSplash, setShowBootSplash] = useState<boolean>(() => {
+    if (isControllerRoute()) return false;
+    try {
+      return window.sessionStorage.getItem('overcade_booted') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [activeView, setActiveView] = useState<
     | 'catalog'
     | 'strikebreaker'
@@ -66,6 +73,7 @@ export const App: React.FC = () => {
     | 'arena'
   >('catalog');
   const [isPairingOpen, setIsPairingOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
 
   const hostSessionRef = useRef<HostSignalingSession | null>(null);
 
@@ -78,7 +86,6 @@ export const App: React.FC = () => {
       } else {
         setUser(null);
       }
-      setAuthReady(true);
     });
     return () => unsub();
   }, [isMobileController]);
@@ -126,6 +133,7 @@ export const App: React.FC = () => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.matches?.('input, textarea, select')) return;
+      if (document.querySelector('[role="dialog"]')) return;
       pressed.add(e.code);
       syncKeyboardToBridge();
     };
@@ -204,28 +212,25 @@ export const App: React.FC = () => {
   };
 
   const handleLogout = async () => {
-    setGuestMode(false);
     setActiveView('catalog');
     await logoutConsole();
   };
 
-  const isAuthenticatedOrGuest = Boolean(user) || guestMode;
+  const handleBootComplete = () => {
+    try {
+      window.sessionStorage.setItem('overcade_booted', '1');
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+    setShowBootSplash(false);
+  };
 
   return (
     <>
-      {!authReady ? (
-        <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-          OVERCADE SYSTEM CORE INITIALIZING...
-        </div>
-      ) : !isAuthenticatedOrGuest ? (
-        <LoginScreen
-          onGuestContinue={() => setGuestMode(true)}
-          onOpenPairing={() => setIsPairingOpen(true)}
-        />
-      ) : activeView === 'strikebreaker' ? (
+      {activeView === 'strikebreaker' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#07070D] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
               STRIKE BREAKER &apos;98 // CPS-2 FIGHT ENGINE LOADING...
             </div>
           }
@@ -238,7 +243,7 @@ export const App: React.FC = () => {
       ) : activeView === 'wyrmkebab' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0A080D] font-mono text-xs uppercase tracking-[0.2em] text-[#F59E0B]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#F59E0B]">
               WYRM &amp; KEBAB // MYTHIC GRILL ENGINE LOADING...
             </div>
           }
@@ -251,7 +256,7 @@ export const App: React.FC = () => {
       ) : activeView === 'picopark' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#F97316]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#10B981]">
               PICO PROTOCOL // CO-OP PARK ENGINE LOADING...
             </div>
           }
@@ -264,7 +269,7 @@ export const App: React.FC = () => {
       ) : activeView === 'chronoknights' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
               CHRONO KNIGHTS // AETHELVALE ENGINE LOADING...
             </div>
           }
@@ -277,7 +282,7 @@ export const App: React.FC = () => {
       ) : activeView === 'firedup' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#EF4444]">
               FIRED UP // OVERDRIVE COMBAT ARENA LOADING...
             </div>
           }
@@ -290,7 +295,7 @@ export const App: React.FC = () => {
       ) : activeView === 'vortex' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#06B6D4]">
               VORTEX // DRIFT 09: BLUR RACING ENGINE LOADING...
             </div>
           }
@@ -303,7 +308,7 @@ export const App: React.FC = () => {
       ) : activeView === 'ironclad' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#A855F7]">
               IRONCLAD PROTOCOL // 3D MECH ARENA LOADING...
             </div>
           }
@@ -316,7 +321,7 @@ export const App: React.FC = () => {
       ) : activeView === 'arena' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#09090B] font-mono text-xs uppercase tracking-[0.2em] text-[#FF5500]">
+            <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0B0C10] font-mono text-xs uppercase tracking-[0.2em] text-[#38BDF8]">
               3D TELEMETRY SIMULATION LOADING...
             </div>
           }
@@ -329,17 +334,31 @@ export const App: React.FC = () => {
       ) : (
         <ConsoleDashboard
           user={user}
-          onLogout={handleLogout}
-          onOpenPairing={() => setIsPairingOpen(true)}
+          onOpenAccount={() => {
+            setIsAccountOpen(true);
+          }}
+          onOpenPairing={() => {
+            setIsPairingOpen(true);
+          }}
+          onReplayBoot={() => setShowBootSplash(true)}
           onLaunchGame={handleLaunchGame}
         />
       )}
+
+      {showBootSplash && <ConsoleBootSplash onComplete={handleBootComplete} />}
 
       <PairingModal
         isOpen={isPairingOpen}
         onClose={() => setIsPairingOpen(false)}
         onRegenerateRoom={handleRegenerateRoom}
         onLockRoom={handleLockRoom}
+      />
+
+      <AccountModal
+        isOpen={isAccountOpen}
+        user={user}
+        onClose={() => setIsAccountOpen(false)}
+        onLogout={handleLogout}
       />
     </>
   );

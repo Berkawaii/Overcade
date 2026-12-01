@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAX_PLAYERS, PLAYER_COLORS } from '../../lib/binaryProtocol';
 import { CombatVehicleSpec, FIRED_UP_VEHICLES } from './firedUpTypes';
@@ -659,11 +659,19 @@ export const FiredUpVehicleMesh: React.FC<{
 
 export const FiredUpHangarScene: React.FC<{
   selectedVehicles: number[];
-}> = ({ selectedVehicles }) => {
-  const podRefs = useRef<(THREE.Group | null)[]>([]);
+  activeSlot?: number;
+  humanCount?: number;
+}> = ({ selectedVehicles, activeSlot = 0, humanCount = 1 }) => {
+  const { camera } = useThree();
+  const heroPodRef = useRef<THREE.Group | null>(null);
+  const subPodRefs = useRef<(THREE.Group | null)[]>([]);
   const visualsRef = useRef<VehicleVisualRefs[]>([]);
-  const popRef = useRef<number[]>([1, 1, 1, 1]);
-  const prevSelRef = useRef<number[]>([...selectedVehicles]);
+  const heroPopRef = useRef<number>(0);
+  const prevHeroKeyRef = useRef<string>(`${activeSlot}-${selectedVehicles[activeSlot]}`);
+
+  useEffect(() => {
+    camera.lookAt(0, 0.7, 0);
+  }, [camera]);
 
   const deckTex = useMemo(
     () => getFiredUpPixelTexture('/assets/firedup/textures/tex_bridge_deck.png', 10, 8),
@@ -674,108 +682,140 @@ export const FiredUpHangarScene: React.FC<{
     []
   );
 
+  const heroKey = `${activeSlot}-${selectedVehicles[activeSlot]}`;
   useEffect(() => {
-    for (let i = 0; i < MAX_PLAYERS; i++) {
-      if (prevSelRef.current[i] !== selectedVehicles[i]) {
-        popRef.current[i] = 0;
-        prevSelRef.current[i] = selectedVehicles[i];
-      }
+    if (prevHeroKeyRef.current !== heroKey) {
+      heroPopRef.current = 0;
+      prevHeroKeyRef.current = heroKey;
     }
-  }, [selectedVehicles]);
+  }, [heroKey]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
-    for (let i = 0; i < MAX_PLAYERS; i++) {
-      const grp = podRefs.current[i];
-      if (grp) {
-        grp.rotation.y += 0.52 * dt;
-        if (popRef.current[i] < 1) {
-          popRef.current[i] = Math.min(1, popRef.current[i] + dt * 4.5);
-          const p = popRef.current[i];
-          const sc = 0.5 * (0.85 + 0.15 * Math.sin(p * Math.PI * 0.5) + 0.05 * Math.sin(p * Math.PI));
-          grp.scale.setScalar(sc);
-        } else {
-          grp.scale.setScalar(0.5);
-        }
+    if (heroPodRef.current) {
+      heroPodRef.current.rotation.y += 0.45 * dt;
+      if (heroPopRef.current < 1) {
+        heroPopRef.current = Math.min(1, heroPopRef.current + dt * 4.2);
+        const p = heroPopRef.current;
+        const sc = 0.78 * (0.82 + 0.18 * Math.sin(p * Math.PI * 0.5) + 0.06 * Math.sin(p * Math.PI));
+        heroPodRef.current.scale.setScalar(sc);
+      } else {
+        heroPodRef.current.scale.setScalar(0.78);
       }
+    }
+
+    for (let i = 0; i < subPodRefs.current.length; i++) {
+      const grp = subPodRefs.current[i];
+      if (grp) {
+        grp.rotation.y += 0.35 * dt;
+      }
+    }
+
+    for (let i = 0; i < MAX_PLAYERS; i++) {
       const vis = visualsRef.current[i];
       if (vis) {
         for (let w = 0; w < vis.wheelSpinGroups.length; w++) {
           const wg = vis.wheelSpinGroups[w];
-          if (wg) wg.rotation.x += 2.6 * dt;
+          if (wg) wg.rotation.x += 2.2 * dt;
         }
         if (vis.treadTex) {
           vis.treadTex.offset.y = (vis.treadTex.offset.y - 0.8 * dt) % 1;
         }
         if (vis.radarDishGroup) {
-          vis.radarDishGroup.rotation.y += 2.4 * dt;
+          vis.radarDishGroup.rotation.y += 2.2 * dt;
         }
       }
     }
   });
 
-  const positions: [number, number, number][] = [
-    [-6.6, 0, 0],
-    [-2.2, 0, 0],
-    [2.2, 0, 0],
-    [6.6, 0, 0],
+  const focusedVeh =
+    FIRED_UP_VEHICLES[(selectedVehicles[activeSlot] ?? 0) % FIRED_UP_VEHICLES.length];
+  const focusedColor = PLAYER_COLORS[activeSlot] || '#F59E0B';
+  const secondarySlots = Array.from({ length: Math.min(MAX_PLAYERS, Math.max(1, humanCount)) })
+    .map((_, idx) => idx)
+    .filter((idx) => idx !== activeSlot);
+  const secondaryCoords: [number, number, number][] = [
+    [-5.4, 0, -4.8],
+    [5.4, 0, -4.8],
+    [0, 0, -5.8],
   ];
 
   return (
     <group>
-      <color attach="background" args={['#14110E']} />
-      <fog attach="fog" args={['#14110E', 16, 42]} />
-      <ambientLight intensity={0.65} color="#FDE68A" />
+      <color attach="background" args={['#0B0C10']} />
+      <fog attach="fog" args={['#0B0C10', 14, 38]} />
+      <ambientLight intensity={0.7} color="#E2E8F0" />
       <directionalLight
-        position={[10, 20, 12]}
-        intensity={2.0}
+        position={[8, 16, 10]}
+        intensity={2.2}
         color="#FEF3C7"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <directionalLight position={[-12, 8, -8]} intensity={0.8} color="#F59E0B" />
+      <directionalLight position={[-10, 7, -6]} intensity={0.95} color="#38BDF8" />
+      <pointLight position={[0, 4.5, 3]} intensity={1.1} color="#F59E0B" distance={14} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.35, 0]} receiveShadow>
         <planeGeometry args={[68, 44]} />
-        <meshStandardMaterial map={deckTex} roughness={0.85} metalness={0.15} />
+        <meshStandardMaterial map={deckTex} roughness={0.85} metalness={0.2} />
       </mesh>
 
-      <mesh position={[0, 4.5, -10.5]} receiveShadow>
+      <mesh position={[0, 4.5, -11.5]} receiveShadow>
         <boxGeometry args={[42, 10, 1]} />
         <meshStandardMaterial map={wallTex} roughness={0.85} />
       </mesh>
-      {[-6.6, -2.2, 2.2, 6.6].map((gx, gi) => (
-        <mesh key={gi} position={[gx, 5.2, -5.2]} castShadow>
-          <boxGeometry args={[0.6, 10.5, 0.8]} />
-          <meshStandardMaterial color="#292524" roughness={0.6} metalness={0.4} />
-        </mesh>
-      ))}
 
-      {[0, 1, 2, 3].map((slotIdx) => {
-        const veh = FIRED_UP_VEHICLES[selectedVehicles[slotIdx] % FIRED_UP_VEHICLES.length];
+      {/* Centered Hero Turntable Pedestal */}
+      <group position={[0, 0, 0]}>
+        <mesh position={[0, -0.26, 0]} receiveShadow>
+          <cylinderGeometry args={[2.85, 3.15, 0.22, 24]} />
+          <meshStandardMaterial color="#1A1D26" roughness={0.5} metalness={0.55} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.145, 0]}>
+          <ringGeometry args={[2.62, 2.86, 32]} />
+          <meshBasicMaterial color={focusedColor} side={THREE.DoubleSide} />
+        </mesh>
+        <group
+          ref={heroPodRef}
+          scale={[0.78, 0.78, 0.78]}
+          position={[0, -0.14, 0]}
+        >
+          <FiredUpVehicleMesh
+            key={`hero-${activeSlot}-${focusedVeh.chassisType}`}
+            spec={focusedVeh}
+            teamColor={focusedColor}
+            carIdx={activeSlot}
+            visualsRegistry={visualsRef}
+          />
+        </group>
+      </group>
+
+      {/* Optional Flanking Squad Bays when humanCount > 1 */}
+      {secondarySlots.map((slotIdx, orderIdx) => {
+        const veh =
+          FIRED_UP_VEHICLES[(selectedVehicles[slotIdx] ?? 0) % FIRED_UP_VEHICLES.length];
         const pColor = PLAYER_COLORS[slotIdx];
-        const [px, py, pz] = positions[slotIdx];
+        const [px, py, pz] = secondaryCoords[orderIdx % secondaryCoords.length];
         return (
-          <group key={slotIdx} position={[px, py, pz]}>
+          <group key={`sec-${slotIdx}`} position={[px, py, pz]}>
             <mesh position={[0, -0.28, 0]} receiveShadow>
-              <cylinderGeometry args={[1.85, 2.02, 0.18, 12]} />
-              <meshStandardMaterial color="#292524" roughness={0.65} metalness={0.4} />
+              <cylinderGeometry args={[1.65, 1.82, 0.16, 16]} />
+              <meshStandardMaterial color="#181A22" roughness={0.6} metalness={0.4} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]}>
-              <ringGeometry args={[1.65, 1.85, 16]} />
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.19, 0]}>
+              <ringGeometry args={[1.48, 1.66, 20]} />
               <meshBasicMaterial color={pColor} side={THREE.DoubleSide} />
             </mesh>
-            {/* Grounded turntable pod flush with pedestal top (-0.18) */}
             <group
               ref={(el) => {
-                podRefs.current[slotIdx] = el;
+                subPodRefs.current[orderIdx] = el;
               }}
-              scale={[0.5, 0.5, 0.5]}
-              position={[0, -0.18, 0]}
+              scale={[0.46, 0.46, 0.46]}
+              position={[0, -0.19, 0]}
             >
               <FiredUpVehicleMesh
-                key={`${slotIdx}-${veh.chassisType}`}
+                key={`sub-${slotIdx}-${veh.chassisType}`}
                 spec={veh}
                 teamColor={pColor}
                 carIdx={slotIdx}
