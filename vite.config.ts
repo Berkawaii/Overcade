@@ -12,6 +12,8 @@ const STRIKEBREAKER_AUDIO_VIRTUAL_ID = 'virtual:strikebreaker-audio';
 const RESOLVED_STRIKEBREAKER_AUDIO_ID = `\0${STRIKEBREAKER_AUDIO_VIRTUAL_ID}`;
 const WYRMKEBAB_AUDIO_VIRTUAL_ID = 'virtual:wyrmkebab-audio';
 const RESOLVED_WYRMKEBAB_AUDIO_ID = `\0${WYRMKEBAB_AUDIO_VIRTUAL_ID}`;
+const FIREDUP_AUDIO_VIRTUAL_ID = 'virtual:firedup-audio';
+const RESOLVED_FIREDUP_AUDIO_ID = `\0${FIREDUP_AUDIO_VIRTUAL_ID}`;
 
 function scanAudioDir(audioDir: string, urlPrefix: string): Record<string, string> {
   if (!existsSync(audioDir)) return {};
@@ -38,6 +40,8 @@ function gameAudioManifestPlugin(): Plugin {
   const strikeSfxDir = resolve(__dirname, 'public/assets/strikebreaker/sfx');
   const wyrmAudioDir = resolve(__dirname, 'public/assets/wyrmkebab/audio');
   const wyrmSfxDir = resolve(__dirname, 'public/assets/wyrmkebab/sfx');
+  const firedupAudioDir = resolve(__dirname, 'public/assets/firedup/audio');
+  const firedupSfxDir = resolve(__dirname, 'public/assets/firedup/sfx');
 
   return {
     name: 'game-audio-manifest',
@@ -46,6 +50,7 @@ function gameAudioManifestPlugin(): Plugin {
       if (id === VORTEX_AUDIO_VIRTUAL_ID) return RESOLVED_VORTEX_AUDIO_ID;
       if (id === STRIKEBREAKER_AUDIO_VIRTUAL_ID) return RESOLVED_STRIKEBREAKER_AUDIO_ID;
       if (id === WYRMKEBAB_AUDIO_VIRTUAL_ID) return RESOLVED_WYRMKEBAB_AUDIO_ID;
+      if (id === FIREDUP_AUDIO_VIRTUAL_ID) return RESOLVED_FIREDUP_AUDIO_ID;
     },
     load(id) {
       if (id === RESOLVED_CHRONO_AUDIO_ID) {
@@ -80,6 +85,14 @@ function gameAudioManifestPlugin(): Plugin {
           `export const AVAILABLE_WYRMKEBAB_SFX = ${JSON.stringify(sfx)};`,
         ].join('\n');
       }
+      if (id === RESOLVED_FIREDUP_AUDIO_ID) {
+        const tracks = scanAudioDir(firedupAudioDir, '/assets/firedup/audio/');
+        const sfx = scanAudioDir(firedupSfxDir, '/assets/firedup/sfx/');
+        return [
+          `export const AVAILABLE_FIREDUP_TRACKS = ${JSON.stringify(tracks)};`,
+          `export const AVAILABLE_FIREDUP_SFX = ${JSON.stringify(sfx)};`,
+        ].join('\n');
+      }
     },
     configureServer(server) {
       server.watcher.add(chronoAudioDir);
@@ -90,6 +103,8 @@ function gameAudioManifestPlugin(): Plugin {
       server.watcher.add(strikeSfxDir);
       server.watcher.add(wyrmAudioDir);
       server.watcher.add(wyrmSfxDir);
+      server.watcher.add(firedupAudioDir);
+      server.watcher.add(firedupSfxDir);
 
       const invalidate = (file: string) => {
         if (file.startsWith(chronoAudioDir) || file.startsWith(chronoSfxDir)) {
@@ -106,6 +121,10 @@ function gameAudioManifestPlugin(): Plugin {
         }
         if (file.startsWith(wyrmAudioDir) || file.startsWith(wyrmSfxDir)) {
           const mod = server.moduleGraph.getModuleById(RESOLVED_WYRMKEBAB_AUDIO_ID);
+          if (mod) server.moduleGraph.invalidateModule(mod);
+        }
+        if (file.startsWith(firedupAudioDir) || file.startsWith(firedupSfxDir)) {
+          const mod = server.moduleGraph.getModuleById(RESOLVED_FIREDUP_AUDIO_ID);
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
       };

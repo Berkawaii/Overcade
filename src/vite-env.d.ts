@@ -19,3 +19,8 @@ declare module 'virtual:wyrmkebab-audio' {
   export const AVAILABLE_WYRMKEBAB_TRACKS: Record<string, string>;
   export const AVAILABLE_WYRMKEBAB_SFX: Record<string, string>;
 }
+
+declare module 'virtual:firedup-audio' {
+  export const AVAILABLE_FIREDUP_TRACKS: Record<string, string>;
+  export const AVAILABLE_FIREDUP_SFX: Record<string, string>;
+}

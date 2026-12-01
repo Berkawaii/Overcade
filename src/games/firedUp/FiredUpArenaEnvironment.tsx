@@ -21,27 +21,38 @@ import {
   getCentralBridgeDeckY,
   sampleGroundTerrainY,
 } from './firedUpTypes';
-import { getFiredUpPixelTexture } from './firedUpAssets';
+import {
+  getConcreteArmorTexture,
+  getRoadDeckTexture,
+  getTerrainPbrTexture,
+} from './firedUpAssets';
+import { useFiredUpEnvironment } from './firedUpEnvMap';
 
-function createPspBandedSkyMaterial(arenaId: string): THREE.ShaderMaterial {
+function createAtmosphericSkyMaterial(arenaId: string): THREE.ShaderMaterial {
   const zenith =
     arenaId === 'arctic-outpost'
-      ? '#1e3a5f'
+      ? '#132A4A'
       : arenaId === 'iron-quarry'
-      ? '#27272a'
-      : '#3b4a62';
+      ? '#181A22'
+      : '#2A4166';
   const mid =
     arenaId === 'arctic-outpost'
-      ? '#6485a3'
+      ? '#4A739C'
       : arenaId === 'iron-quarry'
-      ? '#57534e'
-      : '#a87d4f';
+      ? '#48433E'
+      : '#947052';
   const horizon =
     arenaId === 'arctic-outpost'
-      ? '#cbd5e1'
+      ? '#DDE7F2'
       : arenaId === 'iron-quarry'
-      ? '#a8a29e'
-      : '#e2b878';
+      ? '#8F8278'
+      : '#E8C594';
+  const sunTint =
+    arenaId === 'arctic-outpost'
+      ? '#F8FAFC'
+      : arenaId === 'iron-quarry'
+      ? '#FDBA74'
+      : '#FEF08A';
 
   return new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -50,12 +61,14 @@ function createPspBandedSkyMaterial(arenaId: string): THREE.ShaderMaterial {
       uZenith: { value: new THREE.Color(zenith) },
       uMid: { value: new THREE.Color(mid) },
       uHorizon: { value: new THREE.Color(horizon) },
+      uSunColor: { value: new THREE.Color(sunTint) },
+      uSunDir: { value: new THREE.Vector3(320, 480, 220).normalize() },
     },
     vertexShader: `
-      varying float vElev;
+      varying vec3 vWorldDir;
       void main() {
         vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vElev = clamp(normalize(worldPos.xyz).y, 0.0, 1.0);
+        vWorldDir = normalize(worldPos.xyz);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
@@ -63,12 +76,18 @@ function createPspBandedSkyMaterial(arenaId: string): THREE.ShaderMaterial {
       uniform vec3 uZenith;
       uniform vec3 uMid;
       uniform vec3 uHorizon;
-      varying float vElev;
+      uniform vec3 uSunColor;
+      uniform vec3 uSunDir;
+      varying vec3 vWorldDir;
       void main() {
-        float h = clamp(vElev, 0.0, 1.0);
-        float qh = floor(h * 14.0) / 14.0;
-        vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.25, qh));
-        col = mix(col, uZenith, smoothstep(0.22, 0.72, qh));
+        vec3 dir = normalize(vWorldDir);
+        float h = clamp(dir.y, 0.0, 1.0);
+        vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+        col = mix(col, uZenith, smoothstep(0.24, 0.78, h));
+        float sunDot = max(dot(dir, uSunDir), 0.0);
+        float halo = pow(sunDot, 16.0) * 0.28;
+        float disc = smoothstep(0.9965, 0.9985, sunDot) * 0.9;
+        col += uSunColor * (halo + disc);
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -308,7 +327,7 @@ export const FiredUpArenaEnvironment: React.FC<{
 }) => {
   const { terrainGeo, bridgeDeckGeo } = useMemo(() => {
     const size = arenaSpec.arenaHalfSize * 2;
-    const segs = 240;
+    const segs = arenaSpec.sizeTier === 'SMALL' ? 160 : arenaSpec.sizeTier === 'MEDIUM' ? 200 : 240;
     const geo = new THREE.PlaneGeometry(size, size, segs, segs);
     geo.rotateX(-Math.PI / 2);
 
@@ -323,7 +342,7 @@ export const FiredUpArenaEnvironment: React.FC<{
     for (let i = 0; i < posAttr.count; i++) {
       const vx = posAttr.getX(i);
       const vz = posAttr.getZ(i);
-      const vy = sampleGroundTerrainY(vx, vz);
+      const vy = sampleGroundTerrainY(vx, vz, arenaSpec.id);
       posAttr.setY(i, vy);
 
       if (vy < -3.0) {
@@ -342,19 +361,22 @@ export const FiredUpArenaEnvironment: React.FC<{
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
 
-    const bGeo = new THREE.PlaneGeometry(
-      BRIDGE_HALF_LEN * 2,
-      BRIDGE_HALF_WIDTH * 2,
-      96,
-      4
-    );
-    bGeo.rotateX(-Math.PI / 2);
-    const bPos = bGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < bPos.count; i++) {
-      const bx = bPos.getX(i);
-      bPos.setY(i, getCentralBridgeDeckY(bx));
+    let bGeo: THREE.PlaneGeometry | null = null;
+    if (arenaSpec.hasCentralBridge) {
+      bGeo = new THREE.PlaneGeometry(
+        BRIDGE_HALF_LEN * 2,
+        BRIDGE_HALF_WIDTH * 2,
+        96,
+        4
+      );
+      bGeo.rotateX(-Math.PI / 2);
+      const bPos = bGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < bPos.count; i++) {
+        const bx = bPos.getX(i);
+        bPos.setY(i, getCentralBridgeDeckY(bx));
+      }
+      bGeo.computeVertexNormals();
     }
-    bGeo.computeVertexNormals();
 
     return { terrainGeo: geo, bridgeDeckGeo: bGeo };
   }, [arenaSpec]);
@@ -362,32 +384,25 @@ export const FiredUpArenaEnvironment: React.FC<{
   useEffect(() => {
     return () => {
       terrainGeo.dispose();
-      bridgeDeckGeo.dispose();
+      bridgeDeckGeo?.dispose();
     };
   }, [terrainGeo, bridgeDeckGeo]);
 
-  const groundTex = useMemo(
-    () => getFiredUpPixelTexture(arenaSpec.terrainTexturePath, 108, 108),
-    [arenaSpec.terrainTexturePath]
-  );
-  const bridgeTex = useMemo(
-    () => getFiredUpPixelTexture('/assets/firedup/textures/tex_bridge_deck.png', 16, 1),
-    []
-  );
-  const bunkerTex = useMemo(
-    () => getFiredUpPixelTexture('/assets/firedup/textures/tex_bunker_wall.png', 3, 2),
-    []
-  );
-  const tunnelWallTex = useMemo(
-    () => getFiredUpPixelTexture('/assets/firedup/textures/tex_tunnel_wall.png', 10, 1),
-    []
-  );
-  const tunnelRoadTex = useMemo(
-    () => getFiredUpPixelTexture('/assets/firedup/textures/tex_tunnel_road.png', 10, 1),
-    []
-  );
+  useFiredUpEnvironment(arenaSpec.id);
 
-  const skyDomeMat = useMemo(() => createPspBandedSkyMaterial(arenaSpec.id), [arenaSpec.id]);
+  const texRep = Math.max(24, Math.round(arenaSpec.arenaHalfSize / 20));
+  const groundTex = useMemo(
+    () => getTerrainPbrTexture(arenaSpec.id, texRep, texRep),
+    [arenaSpec.id, texRep]
+  );
+  const bridgeTex = useMemo(() => getRoadDeckTexture(14, 1), []);
+  const bunkerTex = useMemo(() => getConcreteArmorTexture(3, 2), []);
+  const tunnelWallTex = useMemo(() => getConcreteArmorTexture(10, 1), []);
+  const tunnelRoadTex = useMemo(() => getRoadDeckTexture(10, 1), []);
+
+  const radarDishRefs = useRef<(THREE.Group | null)[]>([]);
+
+  const skyDomeMat = useMemo(() => createAtmosphericSkyMaterial(arenaSpec.id), [arenaSpec.id]);
   useEffect(() => {
     return () => {
       skyDomeMat.dispose();
@@ -442,16 +457,24 @@ export const FiredUpArenaEnvironment: React.FC<{
       mesh.setMatrixAt(i, moteDummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
+    radarDishRefs.current.forEach((dish) => {
+      if (dish) dish.rotation.y += 1.45 * dt;
+    });
   }, 0);
 
   const half = arenaSpec.arenaHalfSize;
   const isArctic = arenaSpec.id === 'arctic-outpost';
   const isQuarry = arenaSpec.id === 'iron-quarry';
 
+  const propTex = useMemo(
+    () => getTerrainPbrTexture(arenaSpec.id, 1, 2),
+    [arenaSpec.id]
+  );
+
   return (
     <group>
       <color attach="background" args={[arenaSpec.skyColor]} />
-      <fog attach="fog" args={[arenaSpec.fogColor, 460, 1980]} />
+      <fog attach="fog" args={[arenaSpec.fogColor, half * 0.46, half * 2.35]} />
 
       <ambientLight intensity={0.65} color="#FFFBEB" />
       <directionalLight
@@ -472,22 +495,22 @@ export const FiredUpArenaEnvironment: React.FC<{
       <directionalLight position={[-280, 180, -240]} intensity={0.55} color="#93C5FD" />
       <hemisphereLight args={[arenaSpec.skyColor, arenaSpec.groundLowColor, 0.42]} />
 
-      {/* PSP Posterized Banded Sky Dome */}
-      <mesh material={skyDomeMat}>
-        <sphereGeometry args={[2100, 24, 16]} />
+      {/* Smooth Atmospheric Sky Dome + Sun Disc */}
+      <mesh material={skyDomeMat} frustumCulled={false}>
+        <sphereGeometry args={[3200, 32, 20]} />
       </mesh>
 
-      {/* 2080m x 2080m Pixel-Textured Multi-Elevation Terrain */}
+      {/* 2080m x 2080m High-Res Mipmapped Multi-Elevation Terrain */}
       <mesh geometry={terrainGeo} receiveShadow>
         <meshStandardMaterial
           map={groundTex}
           vertexColors
-          roughness={0.94}
-          metalness={0.05}
+          roughness={0.9}
+          metalness={0.04}
         />
       </mesh>
 
-      {/* Scattered Low-Poly Desert Mesas / Arctic Pines / Quarry Slag Spires */}
+      {/* Scattered Sculpted Desert Mesas / Arctic Pines / Quarry Slag Spires */}
       {propTransforms.length > 0 && (
         <instancedMesh
           ref={propInstRef}
@@ -497,16 +520,18 @@ export const FiredUpArenaEnvironment: React.FC<{
           receiveShadow
         >
           {isArctic ? (
-            <coneGeometry args={[1, 2.2, 6]} />
+            <coneGeometry args={[1, 2.5, 8]} />
           ) : isQuarry ? (
             <dodecahedronGeometry args={[1, 0]} />
           ) : (
-            <cylinderGeometry args={[0.55, 1.08, 1.45, 7]} />
+            <cylinderGeometry args={[0.58, 1.15, 1.55, 8]} />
           )}
           <meshStandardMaterial
-            color={isArctic ? '#2D5A4C' : isQuarry ? '#44403C' : '#9C623E'}
-            roughness={0.9}
-            metalness={isQuarry ? 0.25 : 0.05}
+            map={isArctic ? undefined : propTex}
+            color={isArctic ? '#2D5A4C' : isQuarry ? '#78716C' : '#B87A4E'}
+            roughness={0.86}
+            metalness={isQuarry ? 0.3 : 0.06}
+            flatShading={!isArctic}
           />
         </instancedMesh>
       )}
@@ -522,122 +547,252 @@ export const FiredUpArenaEnvironment: React.FC<{
       </instancedMesh>
 
       {/* =================================================================== */}
-      {/* LANDMARK 1: CENTRAL HIGH VIADUCT BRIDGE (x in [-320..320], y=+26m)  */}
+      {/* SIGNATURE LANDMARK SET 1: REPUBLIC SLAG QUARRY (SMALL 960M)         */}
       {/* =================================================================== */}
-      <group>
-        <mesh geometry={bridgeDeckGeo} position={[0, 0, 0]} receiveShadow>
-          <meshStandardMaterial
-            map={bridgeTex}
-            roughness={0.82}
-            metalness={0.18}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
+      {arenaSpec.id === 'iron-quarry' && (
+        <group>
+          {/* Glowing Molten Slag Perimeter Ring inside the Sunken Pit */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -9.85, 0]}>
+            <ringGeometry args={[152, 162, 48]} />
+            <meshBasicMaterial color="#F97316" side={THREE.DoubleSide} />
+          </mesh>
 
-        {/* Bridge Flat Span Guardrails */}
-        <mesh position={[0, BRIDGE_DECK_HEIGHT + 1.25, -BRIDGE_HALF_WIDTH - 0.35]} castShadow>
-          <boxGeometry args={[BRIDGE_FLAT_HALF_LEN * 2, 2.5, 1.2]} />
-          <meshStandardMaterial color="#D97706" roughness={0.6} metalness={0.35} />
-        </mesh>
-        <mesh position={[0, BRIDGE_DECK_HEIGHT + 1.25, BRIDGE_HALF_WIDTH + 0.35]} castShadow>
-          <boxGeometry args={[BRIDGE_FLAT_HALF_LEN * 2, 2.5, 1.2]} />
-          <meshStandardMaterial color="#D97706" roughness={0.6} metalness={0.35} />
-        </mesh>
-
-        {/* Outer Ramp Side Retaining Curbs Along East & West Ramps */}
-        {[-1, 1].map((sign) =>
-          [0, 1, 2, 3, 4, 5].map((seg) => {
-            const xMid =
-              sign * (BRIDGE_FLAT_HALF_LEN + ((seg + 0.5) / 6) * (BRIDGE_HALF_LEN - 15 - BRIDGE_FLAT_HALF_LEN));
-            const dy = getCentralBridgeDeckY(xMid);
-            return [-BRIDGE_HALF_WIDTH - 0.5, BRIDGE_HALF_WIDTH + 0.5].map((rz, ri) => (
-              <mesh
-                key={`rcurb-${sign}-${seg}-${ri}`}
-                position={[xMid, dy * 0.5, rz]}
-                castShadow
-                receiveShadow
-              >
-                <boxGeometry args={[29, dy + 2.4, 1.4]} />
-                <meshStandardMaterial map={bunkerTex} roughness={0.85} />
+          {/* 4 Massive Steel Blast-Furnace Pillars + Smelter Vents */}
+          {[
+            [-95, -95],
+            [95, -95],
+            [-95, 95],
+            [95, 95],
+          ].map(([px, pz], idx) => (
+            <group key={`qp-${idx}`} position={[px, -10, pz]}>
+              <mesh position={[0, 19, 0]} castShadow receiveShadow>
+                <boxGeometry args={[20, 38, 20]} />
+                <meshStandardMaterial map={bunkerTex} roughness={0.65} metalness={0.45} />
               </mesh>
-            ));
-          })
-        )}
-
-        {/* Summit Super-Weapon Overhead Steel Portal at (0, BRIDGE_DECK_HEIGHT, 0) */}
-        <group position={[0, BRIDGE_DECK_HEIGHT, 0]}>
-          <mesh position={[0, 7.5, -BRIDGE_HALF_WIDTH + 1.2]} castShadow>
-            <boxGeometry args={[2.2, 15, 2.2]} />
-            <meshStandardMaterial color="#27272A" roughness={0.5} metalness={0.7} />
-          </mesh>
-          <mesh position={[0, 7.5, BRIDGE_HALF_WIDTH - 1.2]} castShadow>
-            <boxGeometry args={[2.2, 15, 2.2]} />
-            <meshStandardMaterial color="#27272A" roughness={0.5} metalness={0.7} />
-          </mesh>
-          <mesh position={[0, 14.8, 0]} castShadow>
-            <boxGeometry args={[2.8, 2.0, BRIDGE_HALF_WIDTH * 2]} />
-            <meshStandardMaterial color="#EF4444" emissive="#991B1B" emissiveIntensity={0.3} roughness={0.4} metalness={0.4} />
-          </mesh>
-        </group>
-
-        {/* Concrete Bridge Piers down to the valley */}
-        {[-105, -38, 38, 105].map((px, idx) => (
-          <React.Fragment key={idx}>
-            <mesh position={[px, 6, -16]} castShadow receiveShadow>
-              <boxGeometry args={[8.0, 42, 7.0]} />
-              <meshStandardMaterial map={bunkerTex} roughness={0.85} />
-            </mesh>
-            <mesh position={[px, 6, 16]} castShadow receiveShadow>
-              <boxGeometry args={[8.0, 42, 7.0]} />
-              <meshStandardMaterial map={bunkerTex} roughness={0.85} />
-            </mesh>
-          </React.Fragment>
-        ))}
-      </group>
-
-      {/* =================================================================== */}
-      {/* LANDMARK 2 & 3: NORTH & SOUTH UNDERGROUND BUNKER TUNNELS            */}
-      {/* =================================================================== */}
-      {[NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z].map((tz, idx) => (
-        <group key={idx} position={[0, 0, tz]}>
-          <mesh position={[0, 1.5, -TUNNEL_INNER_HALF_W - 3]} castShadow receiveShadow>
-            <boxGeometry args={[TUNNEL_HALF_LEN * 2, 27, 6]} />
-            <meshStandardMaterial map={tunnelWallTex} roughness={0.8} metalness={0.25} />
-          </mesh>
-          <mesh position={[0, 1.5, TUNNEL_INNER_HALF_W + 3]} castShadow receiveShadow>
-            <boxGeometry args={[TUNNEL_HALF_LEN * 2, 27, 6]} />
-            <meshStandardMaterial map={tunnelWallTex} roughness={0.8} metalness={0.25} />
-          </mesh>
-          <mesh position={[0, (TUNNEL_ROOF_BOTTOM_Y + TUNNEL_ROOF_TOP_Y) * 0.5, 0]} castShadow receiveShadow>
-            <boxGeometry
-              args={[
-                TUNNEL_HALF_LEN * 2,
-                TUNNEL_ROOF_TOP_Y - TUNNEL_ROOF_BOTTOM_Y,
-                (TUNNEL_INNER_HALF_W + 6) * 2,
-              ]}
-            />
-            <meshStandardMaterial map={bunkerTex} roughness={0.85} />
-          </mesh>
-          {[-TUNNEL_HALF_LEN, TUNNEL_HALF_LEN].map((ex, ei) => (
-            <group key={ei} position={[ex, TUNNEL_ROOF_TOP_Y - 1.5, 0]}>
-              <mesh castShadow>
-                <boxGeometry args={[4.5, 4.5, (TUNNEL_INNER_HALF_W + 6.5) * 2]} />
-                <meshStandardMaterial color="#D97706" roughness={0.55} metalness={0.3} />
+              <mesh position={[0, 8, 0]}>
+                <boxGeometry args={[20.6, 1.4, 20.6]} />
+                <meshBasicMaterial color="#F97316" />
+              </mesh>
+              <mesh position={[0, 38.6, 0]} castShadow>
+                <boxGeometry args={[23, 1.8, 23]} />
+                <meshStandardMaterial color="#27272A" roughness={0.45} metalness={0.75} />
               </mesh>
             </group>
           ))}
-          {[-120, -40, 40, 120].map((lx, li) => (
-            <mesh key={li} position={[lx, TUNNEL_ROOF_BOTTOM_Y - 0.4, 0]}>
-              <boxGeometry args={[18, 0.6, 4.5]} />
-              <meshBasicMaterial color="#FDE047" />
+
+          {/* Overhead Steel Ore Crane Gantry spanning East-West above Central Pit */}
+          <group position={[0, 28, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[230, 3.2, 14]} />
+              <meshStandardMaterial color="#27272A" roughness={0.42} metalness={0.78} />
             </mesh>
-          ))}
-          <mesh position={[0, TUNNEL_FLOOR_Y + 0.15, 0]} receiveShadow>
-            <boxGeometry args={[TUNNEL_HALF_LEN * 2, 0.4, TUNNEL_INNER_HALF_W * 2]} />
-            <meshStandardMaterial map={tunnelRoadTex} roughness={0.88} metalness={0.1} />
-          </mesh>
+            <mesh position={[0, 2.0, -7.2]}>
+              <boxGeometry args={[230, 1.2, 0.8]} />
+              <meshStandardMaterial color="#F97316" roughness={0.5} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, 2.0, 7.2]}>
+              <boxGeometry args={[230, 1.2, 0.8]} />
+              <meshStandardMaterial color="#F97316" roughness={0.5} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, -2.1, 0]}>
+              <boxGeometry args={[32, 1.2, 16]} />
+              <meshStandardMaterial color="#F59E0B" roughness={0.45} metalness={0.5} />
+            </mesh>
+          </group>
         </group>
-      ))}
+      )}
+
+      {/* =================================================================== */}
+      {/* SIGNATURE LANDMARK SET 2: SIBERIA RADAR VALLEY (MEDIUM 1440M)       */}
+      {/* =================================================================== */}
+      {arenaSpec.id === 'arctic-outpost' && (
+        <group>
+          {/* Reflective Frozen Glacial Central Lake Surface */}
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, -4.35, 0]}
+            scale={[250, 190, 1]}
+            receiveShadow
+          >
+            <circleGeometry args={[1, 48]} />
+            <meshStandardMaterial
+              color="#7DD3FC"
+              roughness={0.14}
+              metalness={0.48}
+            />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -4.3, 0]} scale={[252, 192, 1]}>
+            <ringGeometry args={[0.985, 1.0, 48]} />
+            <meshBasicMaterial color="#38BDF8" side={THREE.DoubleSide} />
+          </mesh>
+
+          {/* 2 Giant Spinning Arctic Radar Citadels on North & South Ridges */}
+          {[-420, 420].map((rz, idx) => {
+            const ry = sampleGroundTerrainY(0, rz, arenaSpec.id);
+            return (
+              <group key={`arc-rad-${idx}`} position={[0, ry, rz]}>
+                <mesh position={[0, 14, 0]} castShadow receiveShadow>
+                  <boxGeometry args={[34, 30, 34]} />
+                  <meshStandardMaterial map={bunkerTex} roughness={0.62} metalness={0.42} />
+                </mesh>
+                <mesh position={[0, 29.8, 0]} castShadow>
+                  <cylinderGeometry args={[10, 14, 4, 12]} />
+                  <meshStandardMaterial color="#1E293B" roughness={0.4} metalness={0.75} />
+                </mesh>
+                <mesh position={[0, 24, 0]}>
+                  <boxGeometry args={[34.6, 1.2, 34.6]} />
+                  <meshBasicMaterial color="#38BDF8" />
+                </mesh>
+                <group
+                  ref={(el) => {
+                    radarDishRefs.current[idx] = el;
+                  }}
+                  position={[0, 35, 0]}
+                >
+                  <mesh rotation={[0.45, 0, 0]} castShadow>
+                    <cylinderGeometry args={[16, 4, 3.5, 18]} />
+                    <meshStandardMaterial color="#CBD5E1" roughness={0.28} metalness={0.78} />
+                  </mesh>
+                  <mesh position={[0, 4, 4]}>
+                    <sphereGeometry args={[1.4, 8, 8]} />
+                    <meshBasicMaterial color="#38BDF8" />
+                  </mesh>
+                </group>
+              </group>
+            );
+          })}
+        </group>
+      )}
+
+      {/* =================================================================== */}
+      {/* SIGNATURE LANDMARK SET 3: CENTRAL VIADUCT & TUNNELS (LARGE 2080M)   */}
+      {/* =================================================================== */}
+      {arenaSpec.hasCentralBridge && bridgeDeckGeo && (
+        <group>
+          <mesh geometry={bridgeDeckGeo} position={[0, 0, 0]} receiveShadow>
+            <meshStandardMaterial
+              map={bridgeTex}
+              roughness={0.82}
+              metalness={0.18}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+
+          {/* Bridge Flat Span Steel Guardrails + Amber Guide Posts */}
+          <mesh position={[0, BRIDGE_DECK_HEIGHT + 1.25, -BRIDGE_HALF_WIDTH - 0.35]} castShadow>
+            <boxGeometry args={[BRIDGE_FLAT_HALF_LEN * 2, 2.5, 1.2]} />
+            <meshStandardMaterial color="#D97706" roughness={0.45} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, BRIDGE_DECK_HEIGHT + 1.25, BRIDGE_HALF_WIDTH + 0.35]} castShadow>
+            <boxGeometry args={[BRIDGE_FLAT_HALF_LEN * 2, 2.5, 1.2]} />
+            <meshStandardMaterial color="#D97706" roughness={0.45} metalness={0.5} />
+          </mesh>
+          {[-95, -45, 45, 95].map((gx, gi) => (
+            <React.Fragment key={`bg-${gi}`}>
+              <mesh position={[gx, BRIDGE_DECK_HEIGHT + 2.75, -BRIDGE_HALF_WIDTH - 0.35]}>
+                <boxGeometry args={[1.4, 0.5, 0.8]} />
+                <meshBasicMaterial color="#FDE047" />
+              </mesh>
+              <mesh position={[gx, BRIDGE_DECK_HEIGHT + 2.75, BRIDGE_HALF_WIDTH + 0.35]}>
+                <boxGeometry args={[1.4, 0.5, 0.8]} />
+                <meshBasicMaterial color="#FDE047" />
+              </mesh>
+            </React.Fragment>
+          ))}
+
+          {/* Outer Ramp Side Retaining Curbs Along East & West Ramps */}
+          {[-1, 1].map((sign) =>
+            [0, 1, 2, 3, 4, 5].map((seg) => {
+              const xMid =
+                sign * (BRIDGE_FLAT_HALF_LEN + ((seg + 0.5) / 6) * (BRIDGE_HALF_LEN - 15 - BRIDGE_FLAT_HALF_LEN));
+              const dy = getCentralBridgeDeckY(xMid);
+              return [-BRIDGE_HALF_WIDTH - 0.5, BRIDGE_HALF_WIDTH + 0.5].map((rz, ri) => (
+                <mesh
+                  key={`rcurb-${sign}-${seg}-${ri}`}
+                  position={[xMid, dy * 0.5, rz]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[29, dy + 2.4, 1.4]} />
+                  <meshStandardMaterial map={bunkerTex} roughness={0.85} />
+                </mesh>
+              ));
+            })
+          )}
+
+          {/* Summit Super-Weapon Overhead Steel Portal at (0, BRIDGE_DECK_HEIGHT, 0) */}
+          <group position={[0, BRIDGE_DECK_HEIGHT, 0]}>
+            <mesh position={[0, 7.5, -BRIDGE_HALF_WIDTH + 1.2]} castShadow>
+              <boxGeometry args={[2.2, 15, 2.2]} />
+              <meshStandardMaterial color="#27272A" roughness={0.5} metalness={0.7} />
+            </mesh>
+            <mesh position={[0, 7.5, BRIDGE_HALF_WIDTH - 1.2]} castShadow>
+              <boxGeometry args={[2.2, 15, 2.2]} />
+              <meshStandardMaterial color="#27272A" roughness={0.5} metalness={0.7} />
+            </mesh>
+            <mesh position={[0, 14.8, 0]} castShadow>
+              <boxGeometry args={[2.8, 2.0, BRIDGE_HALF_WIDTH * 2]} />
+              <meshStandardMaterial color="#EF4444" emissive="#991B1B" emissiveIntensity={0.3} roughness={0.4} metalness={0.4} />
+            </mesh>
+          </group>
+
+          {/* Concrete Bridge Piers down to the valley */}
+          {[-105, -38, 38, 105].map((px, idx) => (
+            <React.Fragment key={idx}>
+              <mesh position={[px, 6, -16]} castShadow receiveShadow>
+                <boxGeometry args={[8.0, 42, 7.0]} />
+                <meshStandardMaterial map={bunkerTex} roughness={0.85} />
+              </mesh>
+              <mesh position={[px, 6, 16]} castShadow receiveShadow>
+                <boxGeometry args={[8.0, 42, 7.0]} />
+                <meshStandardMaterial map={bunkerTex} roughness={0.85} />
+              </mesh>
+            </React.Fragment>
+          ))}
+        </group>
+      )}
+
+      {arenaSpec.hasTunnels &&
+        [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z].map((tz, idx) => (
+          <group key={idx} position={[0, 0, tz]}>
+            <mesh position={[0, 1.5, -TUNNEL_INNER_HALF_W - 3]} castShadow receiveShadow>
+              <boxGeometry args={[TUNNEL_HALF_LEN * 2, 27, 6]} />
+              <meshStandardMaterial map={tunnelWallTex} roughness={0.8} metalness={0.25} />
+            </mesh>
+            <mesh position={[0, 1.5, TUNNEL_INNER_HALF_W + 3]} castShadow receiveShadow>
+              <boxGeometry args={[TUNNEL_HALF_LEN * 2, 27, 6]} />
+              <meshStandardMaterial map={tunnelWallTex} roughness={0.8} metalness={0.25} />
+            </mesh>
+            <mesh position={[0, (TUNNEL_ROOF_BOTTOM_Y + TUNNEL_ROOF_TOP_Y) * 0.5, 0]} castShadow receiveShadow>
+              <boxGeometry
+                args={[
+                  TUNNEL_HALF_LEN * 2,
+                  TUNNEL_ROOF_TOP_Y - TUNNEL_ROOF_BOTTOM_Y,
+                  (TUNNEL_INNER_HALF_W + 6) * 2,
+                ]}
+              />
+              <meshStandardMaterial map={bunkerTex} roughness={0.85} />
+            </mesh>
+            {[-TUNNEL_HALF_LEN, TUNNEL_HALF_LEN].map((ex, ei) => (
+              <group key={ei} position={[ex, TUNNEL_ROOF_TOP_Y - 1.5, 0]}>
+                <mesh castShadow>
+                  <boxGeometry args={[4.5, 4.5, (TUNNEL_INNER_HALF_W + 6.5) * 2]} />
+                  <meshStandardMaterial color="#D97706" roughness={0.55} metalness={0.3} />
+                </mesh>
+              </group>
+            ))}
+            {[-120, -40, 40, 120].map((lx, li) => (
+              <mesh key={li} position={[lx, TUNNEL_ROOF_BOTTOM_Y - 0.4, 0]}>
+                <boxGeometry args={[18, 0.6, 4.5]} />
+                <meshBasicMaterial color="#FDE047" />
+              </mesh>
+            ))}
+            <mesh position={[0, TUNNEL_FLOOR_Y + 0.15, 0]} receiveShadow>
+              <boxGeometry args={[TUNNEL_HALF_LEN * 2, 0.4, TUNNEL_INNER_HALF_W * 2]} />
+              <meshStandardMaterial map={tunnelRoadTex} roughness={0.88} metalness={0.1} />
+            </mesh>
+          </group>
+        ))}
 
       {/* Perimeter Fortified Border Walls */}
       {[
@@ -654,7 +809,7 @@ export const FiredUpArenaEnvironment: React.FC<{
 
       {/* Fortified Military Bunkers with Stepped Plinth, Firing Slit, and Antenna */}
       {arenaSpec.bunkers.map(([bx, bz, bw, bd, bh], idx) => {
-        const by = sampleGroundTerrainY(bx, bz);
+        const by = sampleGroundTerrainY(bx, bz, arenaSpec.id);
         return (
           <group key={idx} position={[bx, by + bh * 0.5 - 2, bz]}>
             <mesh position={[0, -bh * 0.5 + 1.2, 0]} receiveShadow castShadow>
@@ -663,11 +818,20 @@ export const FiredUpArenaEnvironment: React.FC<{
             </mesh>
             <mesh castShadow receiveShadow>
               <boxGeometry args={[bw, bh, bd]} />
-              <meshStandardMaterial map={bunkerTex} roughness={0.82} />
+              <meshStandardMaterial map={bunkerTex} roughness={0.78} metalness={0.18} />
+            </mesh>
+            {/* Recessed Glowing Bunker Firing Slit */}
+            <mesh position={[0, bh * 0.14, 0]}>
+              <boxGeometry args={[bw + 0.22, 0.85, bd * 0.65]} />
+              <meshBasicMaterial color="#F59E0B" />
+            </mesh>
+            <mesh position={[0, bh * 0.14, 0]}>
+              <boxGeometry args={[bw * 0.65, 0.85, bd + 0.22]} />
+              <meshBasicMaterial color="#F59E0B" />
             </mesh>
             <mesh position={[0, bh * 0.5 + 0.5, 0]} castShadow>
               <boxGeometry args={[bw + 1.8, 1.0, bd + 1.8]} />
-              <meshStandardMaterial color={arenaSpec.accentColor} roughness={0.65} metalness={0.25} />
+              <meshStandardMaterial color={arenaSpec.accentColor} roughness={0.52} metalness={0.35} />
             </mesh>
             <mesh position={[bw * 0.25, bh * 0.5 + 5.5, -bd * 0.25]} castShadow>
               <cylinderGeometry args={[0.22, 0.35, 9.5, 6]} />

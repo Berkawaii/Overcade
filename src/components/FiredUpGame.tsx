@@ -78,6 +78,7 @@ import {
   FiredUpVfxSystem,
 } from '../games/firedUp/FiredUpVfxSystem';
 import { computeBotControl, createBotBrain } from '../games/firedUp/FiredUpBotAI';
+import { FiredUpAudio } from '../games/firedUp/FiredUpAudio';
 
 export {
   FIRED_UP_VEHICLES,
@@ -93,25 +94,9 @@ interface FiredUpGameProps {
 
 const HILL_RADIUS = 28;
 const BOMB_BASE_RADIUS = 18;
-const HILL_ROTATION_SPOTS: { x: number; z: number }[] = [
-  { x: 0, z: 0 },
-  { x: 0, z: -340 },
-  { x: 380, z: 0 },
-  { x: 0, z: 340 },
-  { x: -380, z: 0 },
-];
 
-const SPAWN_PRESETS: { x: number; z: number; heading: number }[] = [
-  { x: -640, z: -640, heading: Math.PI * 0.25 },
-  { x: 640, z: 640, heading: -Math.PI * 0.75 },
-  { x: 640, z: -640, heading: -Math.PI * 0.25 },
-  { x: -640, z: 640, heading: Math.PI * 0.75 },
-  { x: 0, z: -790, heading: 0 },
-  { x: 0, z: 790, heading: Math.PI },
-];
-
-function createDefaultSupplyCrates(): SupplyCrateRuntime[] {
-  const defs: {
+function createArenaSupplyCrates(arenaSpec: ArenaMapSpec): SupplyCrateRuntime[] {
+  let defs: {
     x: number;
     z: number;
     yOverride?: number;
@@ -119,110 +104,277 @@ function createDefaultSupplyCrates(): SupplyCrateRuntime[] {
     label: string;
     landmarkName: string;
     respawnDuration: number;
-  }[] = [
-    {
-      x: 0,
-      z: 0,
-      yOverride: BRIDGE_DECK_HEIGHT + 2.2,
-      kind: 'LASER_1HKO',
-      label: 'ORBITAL LASER',
-      landmarkName: 'CENTRAL VIADUCT',
-      respawnDuration: 28,
-    },
-    {
-      x: 0,
-      z: NORTH_TUNNEL_Z,
-      yOverride: TUNNEL_FLOOR_Y + 2.2,
-      kind: 'HYDRA_JAVELIN',
-      label: 'HYDRA JAVELIN',
-      landmarkName: 'NORTH TUNNEL',
-      respawnDuration: 22,
-    },
-    {
-      x: 0,
-      z: SOUTH_TUNNEL_Z,
-      yOverride: TUNNEL_FLOOR_Y + 2.2,
-      kind: 'HYDRA_JAVELIN',
-      label: 'HYDRA JAVELIN',
-      landmarkName: 'SOUTH TUNNEL',
-      respawnDuration: 22,
-    },
-    {
-      x: -420,
-      z: -155,
-      kind: 'AT_CANNON',
-      label: 'SABOT AP CANNON',
-      landmarkName: 'WEST PILLBOX',
-      respawnDuration: 18,
-    },
-    {
-      x: 420,
-      z: 155,
-      kind: 'SEEKER_SWARM',
-      label: 'STINGER SWARM',
-      landmarkName: 'EAST PILLBOX',
-      respawnDuration: 18,
-    },
-    {
-      x: -260,
-      z: -315,
-      kind: 'CLUSTER_MORTAR',
-      label: 'CLUSTER MORTAR',
-      landmarkName: 'NW RIDGE',
-      respawnDuration: 18,
-    },
-    {
-      x: 260,
-      z: 315,
-      kind: 'EMP_BLAST',
-      label: 'EMP SHOCKWAVE',
-      landmarkName: 'SE CRATER',
-      respawnDuration: 18,
-    },
-    {
-      x: -260,
-      z: 315,
-      kind: 'DUMB_ROCKET',
-      label: 'HEAVY ROCKET POD',
-      landmarkName: 'SW BUNKER',
-      respawnDuration: 14,
-    },
-    {
-      x: 260,
-      z: -315,
-      kind: 'DUMB_ROCKET',
-      label: 'HEAVY ROCKET POD',
-      landmarkName: 'NE DEPOT',
-      respawnDuration: 14,
-    },
-    {
-      x: -365,
-      z: 0,
-      kind: 'REPAIR',
-      label: 'FIELD REPAIR KIT',
-      landmarkName: 'WEST APPROACH',
-      respawnDuration: 16,
-    },
-    {
-      x: 365,
-      z: 0,
-      kind: 'REPAIR',
-      label: 'FIELD REPAIR KIT',
-      landmarkName: 'EAST APPROACH',
-      respawnDuration: 16,
-    },
-    {
-      x: 0,
-      z: -340,
-      kind: 'REPAIR',
-      label: 'FIELD REPAIR KIT',
-      landmarkName: 'NORTH GORGE',
-      respawnDuration: 16,
-    },
-  ];
+  }[];
+
+  if (arenaSpec.id === 'iron-quarry') {
+    defs = [
+      {
+        x: 0,
+        z: 0,
+        yOverride: -7.8,
+        kind: 'LASER_1HKO',
+        label: 'ORBITAL LASER',
+        landmarkName: 'SMELTER PIT CORE',
+        respawnDuration: 24,
+      },
+      {
+        x: -255,
+        z: 0,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'WEST CRUSHER',
+        respawnDuration: 20,
+      },
+      {
+        x: 255,
+        z: 0,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'EAST CRUSHER',
+        respawnDuration: 20,
+      },
+      {
+        x: -145,
+        z: -145,
+        kind: 'AT_CANNON',
+        label: 'SABOT AP CANNON',
+        landmarkName: 'NW RIM',
+        respawnDuration: 15,
+      },
+      {
+        x: 145,
+        z: 145,
+        kind: 'SEEKER_SWARM',
+        label: 'STINGER SWARM',
+        landmarkName: 'SE RIM',
+        respawnDuration: 15,
+      },
+      {
+        x: 145,
+        z: -145,
+        kind: 'CLUSTER_MORTAR',
+        label: 'CLUSTER MORTAR',
+        landmarkName: 'NE RIM',
+        respawnDuration: 15,
+      },
+      {
+        x: -145,
+        z: 145,
+        kind: 'EMP_BLAST',
+        label: 'EMP SHOCKWAVE',
+        landmarkName: 'SW RIM',
+        respawnDuration: 15,
+      },
+      {
+        x: 0,
+        z: -245,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'NORTH HAUL RAMP',
+        respawnDuration: 14,
+      },
+      {
+        x: 0,
+        z: 245,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'SOUTH HAUL RAMP',
+        respawnDuration: 14,
+      },
+    ];
+  } else if (arenaSpec.id === 'arctic-outpost') {
+    defs = [
+      {
+        x: 0,
+        z: 0,
+        yOverride: -2.3,
+        kind: 'LASER_1HKO',
+        label: 'ORBITAL LASER',
+        landmarkName: 'FROZEN LAKE CENTER',
+        respawnDuration: 26,
+      },
+      {
+        x: 0,
+        z: -335,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'NORTH RADAR CITADEL',
+        respawnDuration: 20,
+      },
+      {
+        x: 0,
+        z: 335,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'SOUTH RADAR CITADEL',
+        respawnDuration: 20,
+      },
+      {
+        x: -330,
+        z: 0,
+        kind: 'AT_CANNON',
+        label: 'SABOT AP CANNON',
+        landmarkName: 'WEST GLACIAL PASS',
+        respawnDuration: 16,
+      },
+      {
+        x: 330,
+        z: 0,
+        kind: 'SEEKER_SWARM',
+        label: 'STINGER SWARM',
+        landmarkName: 'EAST GLACIAL PASS',
+        respawnDuration: 16,
+      },
+      {
+        x: -220,
+        z: -145,
+        kind: 'CLUSTER_MORTAR',
+        label: 'CLUSTER MORTAR',
+        landmarkName: 'NW ICE SHELF',
+        respawnDuration: 16,
+      },
+      {
+        x: 220,
+        z: 145,
+        kind: 'EMP_BLAST',
+        label: 'EMP SHOCKWAVE',
+        landmarkName: 'SE ICE SHELF',
+        respawnDuration: 16,
+      },
+      {
+        x: -220,
+        z: 145,
+        kind: 'DUMB_ROCKET',
+        label: 'HEAVY ROCKET POD',
+        landmarkName: 'SW DEPOT',
+        respawnDuration: 14,
+      },
+      {
+        x: 220,
+        z: -145,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'NE OUTPOST',
+        respawnDuration: 14,
+      },
+      {
+        x: 0,
+        z: -185,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'NORTH SHORE',
+        respawnDuration: 14,
+      },
+    ];
+  } else {
+    defs = [
+      {
+        x: 0,
+        z: 0,
+        yOverride: BRIDGE_DECK_HEIGHT + 2.2,
+        kind: 'LASER_1HKO',
+        label: 'ORBITAL LASER',
+        landmarkName: 'CENTRAL VIADUCT',
+        respawnDuration: 28,
+      },
+      {
+        x: 0,
+        z: NORTH_TUNNEL_Z,
+        yOverride: TUNNEL_FLOOR_Y + 2.2,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'NORTH TUNNEL',
+        respawnDuration: 22,
+      },
+      {
+        x: 0,
+        z: SOUTH_TUNNEL_Z,
+        yOverride: TUNNEL_FLOOR_Y + 2.2,
+        kind: 'HYDRA_JAVELIN',
+        label: 'HYDRA JAVELIN',
+        landmarkName: 'SOUTH TUNNEL',
+        respawnDuration: 22,
+      },
+      {
+        x: -420,
+        z: -155,
+        kind: 'AT_CANNON',
+        label: 'SABOT AP CANNON',
+        landmarkName: 'WEST PILLBOX',
+        respawnDuration: 18,
+      },
+      {
+        x: 420,
+        z: 155,
+        kind: 'SEEKER_SWARM',
+        label: 'STINGER SWARM',
+        landmarkName: 'EAST PILLBOX',
+        respawnDuration: 18,
+      },
+      {
+        x: -260,
+        z: -315,
+        kind: 'CLUSTER_MORTAR',
+        label: 'CLUSTER MORTAR',
+        landmarkName: 'NW RIDGE',
+        respawnDuration: 18,
+      },
+      {
+        x: 260,
+        z: 315,
+        kind: 'EMP_BLAST',
+        label: 'EMP SHOCKWAVE',
+        landmarkName: 'SE CRATER',
+        respawnDuration: 18,
+      },
+      {
+        x: -260,
+        z: 315,
+        kind: 'DUMB_ROCKET',
+        label: 'HEAVY ROCKET POD',
+        landmarkName: 'SW BUNKER',
+        respawnDuration: 14,
+      },
+      {
+        x: 260,
+        z: -315,
+        kind: 'DUMB_ROCKET',
+        label: 'HEAVY ROCKET POD',
+        landmarkName: 'NE DEPOT',
+        respawnDuration: 14,
+      },
+      {
+        x: -365,
+        z: 0,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'WEST APPROACH',
+        respawnDuration: 16,
+      },
+      {
+        x: 365,
+        z: 0,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'EAST APPROACH',
+        respawnDuration: 16,
+      },
+      {
+        x: 0,
+        z: -340,
+        kind: 'REPAIR',
+        label: 'FIELD REPAIR KIT',
+        landmarkName: 'NORTH GORGE',
+        respawnDuration: 16,
+      },
+    ];
+  }
 
   return defs.map((d, id) => {
-    const y = d.yOverride !== undefined ? d.yOverride : sampleGroundTerrainY(d.x, d.z) + 2.2;
+    const y =
+      d.yOverride !== undefined
+        ? d.yOverride
+        : sampleGroundTerrainY(d.x, d.z, arenaSpec.id) + 2.2;
     return {
       id,
       label: d.label,
@@ -310,6 +462,7 @@ function findBestLockTarget(
   shooter: CombatantRuntime,
   allCombatants: CombatantRuntime[],
   colliders: WorldColliderBox[],
+  arenaId: string,
   maxDist = 440
 ): CombatantRuntime | null {
   const fwdX = Math.sin(shooter.heading);
@@ -330,7 +483,7 @@ function findBestLockTarget(
 
     const dot = (dx * fwdX + dz * fwdZ) / Math.max(0.001, Math.hypot(dx, dz));
     if (dot < minDot) continue;
-    if (!hasClearLineOfSight(shooter.pos, cand.pos, colliders)) continue;
+    if (!hasClearLineOfSight(shooter.pos, cand.pos, colliders, arenaId)) continue;
 
     const lockScore = dot * 300 - dist * 0.35;
     if (lockScore > bestScore) {
@@ -446,7 +599,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
   const { gl, scene, camera, size } = useThree();
 
   const colliders = useMemo(() => buildArenaWorldColliders(arenaSpec), [arenaSpec]);
-  const initialCrates = useMemo(() => createDefaultSupplyCrates(), []);
+  const initialCrates = useMemo(() => createArenaSupplyCrates(arenaSpec), [arenaSpec]);
 
   const combatantsRef = useRef<CombatantRuntime[]>([]);
   const projectilesRef = useRef<ProjectileRuntime[]>([]);
@@ -466,12 +619,19 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
 
   const hillSpotIdxRef = useRef(0);
   const hillTimerRef = useRef(36);
-  const hillPosRef = useRef(new THREE.Vector3(0, sampleGroundTerrainY(0, 0), 0));
-  const bombPosRef = useRef(new THREE.Vector3(0, sampleGroundTerrainY(0, 0) + 2.4, 0));
-  const targetBasePosRef = useRef(new THREE.Vector3(0, sampleGroundTerrainY(0, 680) + 0.5, 680));
+  const hillPosRef = useRef(new THREE.Vector3(0, sampleGroundTerrainY(0, 0, arenaSpec.id), 0));
+  const bombPosRef = useRef(new THREE.Vector3(0, sampleGroundTerrainY(0, 0, arenaSpec.id) + 2.4, 0));
+  const targetBasePosRef = useRef(
+    new THREE.Vector3(
+      0,
+      sampleGroundTerrainY(0, arenaSpec.bombTargetZ, arenaSpec.id) + 0.5,
+      arenaSpec.bombTargetZ
+    )
+  );
   const matchWinnerRef = useRef<string | null>(null);
   const killFeedRef = useRef<{ text: string; timer: number }>({ text: '', timer: 0 });
   const hudAccumRef = useRef(0);
+  const lastLockTargetIdRef = useRef<number>(-1);
   const keysPressedRef = useRef<KeyboardInputMap>({});
   const tmpVecA = useRef(new THREE.Vector3());
   const tmpVecB = useRef(new THREE.Vector3());
@@ -512,15 +672,16 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      FiredUpAudio.stopEngineLoop();
     };
   }, []);
 
   // Reset / Initialize Combat Simulation State
   useEffect(() => {
     const spawned: CombatantRuntime[] = Array.from({ length: TOTAL_COMBATANTS }, (_, i) => {
-      const sp = SPAWN_PRESETS[i % SPAWN_PRESETS.length];
+      const sp = arenaSpec.spawns[i % arenaSpec.spawns.length];
       const spec = combatantSpecs[i];
-      const groundY = sampleGroundTerrainY(sp.x, sp.z);
+      const groundY = sampleGroundTerrainY(sp.x, sp.z, arenaSpec.id);
       return {
         id: i,
         isHuman: i < humanCount,
@@ -593,15 +754,19 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
       color: '#F59E0B',
     }));
 
-    const freshCrates = createDefaultSupplyCrates();
+    const freshCrates = createArenaSupplyCrates(arenaSpec);
     supplyCratesRef.current = freshCrates;
 
     hillSpotIdxRef.current = 0;
     hillTimerRef.current = 36;
-    const h0 = HILL_ROTATION_SPOTS[0];
-    hillPosRef.current.set(h0.x, sampleGroundTerrainY(h0.x, h0.z) + 0.5, h0.z);
-    bombPosRef.current.set(0, sampleGroundTerrainY(0, 0) + 2.4, 0);
-    targetBasePosRef.current.set(0, sampleGroundTerrainY(0, 680) + 0.5, 680);
+    const h0 = arenaSpec.hillSpots[0];
+    hillPosRef.current.set(h0.x, sampleGroundTerrainY(h0.x, h0.z, arenaSpec.id) + 0.5, h0.z);
+    bombPosRef.current.set(0, sampleGroundTerrainY(0, 0, arenaSpec.id) + 2.4, 0);
+    targetBasePosRef.current.set(
+      0,
+      sampleGroundTerrainY(0, arenaSpec.bombTargetZ, arenaSpec.id) + 0.5,
+      arenaSpec.bombTargetZ
+    );
     matchWinnerRef.current = null;
     killFeedRef.current = { text: `${arenaSpec.name} // WEAPONS FREE`, timer: 4.5 };
 
@@ -705,7 +870,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
 
         const anyHumanInvolved = target.isHuman || Boolean(attacker?.isHuman);
         if (anyHumanInvolved) {
-          SoundFX.playExplosion();
+          FiredUpAudio.playExplosion(1.1);
         }
 
         if (target.carryingBomb) {
@@ -743,8 +908,9 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
         target.killStreak = 0;
         if (target.respawnsLeft > 0) {
           target.respawnsLeft -= 1;
-          const sp = SPAWN_PRESETS[(target.id + Math.floor(Math.random() * 4)) % SPAWN_PRESETS.length];
-          const gy = sampleGroundTerrainY(sp.x, sp.z);
+          const sp =
+            arenaSpec.spawns[(target.id + Math.floor(Math.random() * 4)) % arenaSpec.spawns.length];
+          const gy = sampleGroundTerrainY(sp.x, sp.z, arenaSpec.id);
           target.pos.set(sp.x, gy, sp.z);
           target.vel.set(0, 0, 0);
           target.heading = sp.heading;
@@ -760,7 +926,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
         }
       }
     },
-    [gameMode, spawnShockwave]
+    [arenaSpec, gameMode, spawnShockwave]
   );
 
   // Main simulation + priority-1 multi-viewport render loop
@@ -791,9 +957,13 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
         hillTimerRef.current -= dt;
         if (hillTimerRef.current <= 0) {
           hillTimerRef.current = 36;
-          hillSpotIdxRef.current = (hillSpotIdxRef.current + 1) % HILL_ROTATION_SPOTS.length;
-          const nextSpot = HILL_ROTATION_SPOTS[hillSpotIdxRef.current];
-          hillPosRef.current.set(nextSpot.x, sampleGroundTerrainY(nextSpot.x, nextSpot.z) + 0.5, nextSpot.z);
+          hillSpotIdxRef.current = (hillSpotIdxRef.current + 1) % arenaSpec.hillSpots.length;
+          const nextSpot = arenaSpec.hillSpots[hillSpotIdxRef.current];
+          hillPosRef.current.set(
+            nextSpot.x,
+            sampleGroundTerrainY(nextSpot.x, nextSpot.z, arenaSpec.id) + 0.5,
+            nextSpot.z
+          );
           killFeedRef.current = {
             text: `KOTH ZONE RELOCATED -> SECTOR (${nextSpot.x}m, ${nextSpot.z}m)`,
             timer: 4.0,
@@ -861,6 +1031,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           : computeBotControl({
               bot: c,
               dt,
+              arenaSpec,
               allCombatants: combatants,
               crates,
               projectiles,
@@ -922,7 +1093,14 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           }
         }
 
-        const pose = resolveVehicleFourWheelPose(nextX, nextZ, c.pos.y, c.heading, c.onBridge);
+        const pose = resolveVehicleFourWheelPose(
+          nextX,
+          nextZ,
+          c.pos.y,
+          c.heading,
+          c.onBridge,
+          arenaSpec.id
+        );
 
         // Zero-lag grounded elevation tracking (eliminates ground/bridge ramp sinking)
         if (c.pos.y > pose.y + 0.65 || c.airborne) {
@@ -973,6 +1151,9 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
 
             const relSpeed = Math.abs(c.speed - other.speed);
             if (relSpeed > 32) {
+              if (c.isHuman || other.isHuman) {
+                FiredUpAudio.playRamImpact();
+              }
               vfxRef.current?.emitImpactSparks(
                 (c.pos.x + other.pos.x) * 0.5,
                 c.pos.y + 1.8,
@@ -1001,11 +1182,11 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
             if (cr.kind === 'REPAIR') {
               c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.45);
               c.shieldTimer = Math.max(c.shieldTimer, 2.5);
-              if (c.isHuman) SoundFX.playHeal();
+              if (c.isHuman) FiredUpAudio.playPickupRepair();
             } else {
               c.secondaryWeapon = cr.kind;
               c.secondaryAmmo = getWeaponInitialAmmo(cr.kind);
-              if (c.isHuman) SoundFX.playPowerupPickup();
+              if (c.isHuman) FiredUpAudio.playPickupWeapon();
             }
           }
         }
@@ -1015,7 +1196,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           if (activeCarrierId < 0 && c.pos.distanceTo(bombPosRef.current) < 12.0) {
             c.carryingBomb = true;
             activeCarrierId = c.id;
-            if (c.isHuman) SoundFX.playPowerupPickup();
+            if (c.isHuman) FiredUpAudio.playPickupWeapon();
             killFeedRef.current = {
               text: `${COMBATANT_CALLSIGNS[c.id]} PICKED UP REPUBLIC WARHEAD`,
               timer: 3.5,
@@ -1036,10 +1217,15 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
               '#FF5500'
             );
             spawnShockwave(targetBasePosRef.current, 55, '#EF4444', 0.75);
-            SoundFX.playExplosion();
-            bombPosRef.current.set(0, sampleGroundTerrainY(0, 0) + 2.4, 0);
-            const flipZ = targetBasePosRef.current.z > 0 ? -680 : 680;
-            targetBasePosRef.current.set(0, sampleGroundTerrainY(0, flipZ) + 0.5, flipZ);
+            FiredUpAudio.playExplosion(1.35);
+            bombPosRef.current.set(0, sampleGroundTerrainY(0, 0, arenaSpec.id) + 2.4, 0);
+            const flipZ =
+              targetBasePosRef.current.z > 0 ? -arenaSpec.bombTargetZ : arenaSpec.bombTargetZ;
+            targetBasePosRef.current.set(
+              0,
+              sampleGroundTerrainY(0, flipZ, arenaSpec.id) + 0.5,
+              flipZ
+            );
             killFeedRef.current = {
               text: `${COMBATANT_CALLSIGNS[c.id]} DETONATED REPUBLIC BASE!`,
               timer: 4.5,
@@ -1064,7 +1250,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           );
 
           // Soft vertical/horizontal aim assist toward locked target
-          const aimLock = findBestLockTarget(c, combatants, colliders, 260);
+          const aimLock = findBestLockTarget(c, combatants, colliders, arenaSpec.id, 260);
           let dirX = fwdX;
           let dirY = Math.sin(c.pitch) * 0.6;
           let dirZ = fwdZ;
@@ -1092,7 +1278,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           );
 
           if (c.isHuman) {
-            SoundFX.playAutocannon();
+            FiredUpAudio.playChaingun();
           }
         }
 
@@ -1104,7 +1290,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
             c.pos.y + 2.7,
             c.pos.z + fwdZ * 4.0
           );
-          const lockTgt = findBestLockTarget(c, combatants, colliders, 440);
+          const lockTgt = findBestLockTarget(c, combatants, colliders, arenaSpec.id, 440);
 
           if (wKind === 'LASER_1HKO') {
             c.secondaryAmmo -= 1;
@@ -1119,7 +1305,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
             c.laserStart.copy(muzzleOrigin);
             c.laserEnd.copy(endPt);
             c.recoilTimer = 0.18;
-            if (c.isHuman) SoundFX.playBargeBlast();
+            if (c.isHuman) FiredUpAudio.playOrbitalLaser();
             vfxRef.current?.spawnExplosion(endPt.x, endPt.y, endPt.z, 2.2, '#EF4444');
             vfxRef.current?.emitImpactSparks(endPt.x, endPt.y, endPt.z, '#FCA5A5', 22);
             if (lockTgt) {
@@ -1129,7 +1315,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
             c.secondaryAmmo -= 1;
             spawnShockwave(c.pos, 48, '#06B6D4', 0.55);
             vfxRef.current?.emitImpactSparks(c.pos.x, c.pos.y + 2.2, c.pos.z, '#22D3EE', 24);
-            if (c.isHuman) SoundFX.playEmpShockwave();
+            if (c.isHuman) FiredUpAudio.playEmpBlast();
             for (let t = 0; t < combatants.length; t++) {
               const other = combatants[t];
               if (other.id === c.id || other.eliminated) continue;
@@ -1155,7 +1341,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
               '#F59E0B',
               0.45
             );
-            if (c.isHuman) SoundFX.playRocketLaunch();
+            if (c.isHuman) FiredUpAudio.playHydraLaunch();
           } else if (wKind === 'SEEKER_SWARM') {
             const shots = Math.min(2, c.secondaryAmmo);
             c.secondaryAmmo -= shots;
@@ -1180,7 +1366,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
                 '#FB923C'
               );
             }
-            if (c.isHuman) SoundFX.playRocketLaunch();
+            if (c.isHuman) FiredUpAudio.playSeekerLaunch();
           } else if (wKind === 'AT_CANNON') {
             c.secondaryAmmo -= 1;
             c.recoilTimer = 0.16;
@@ -1202,7 +1388,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
               6,
               '#38BDF8'
             );
-            if (c.isHuman) SoundFX.playHeavySlam();
+            if (c.isHuman) FiredUpAudio.playSabotCannon();
           } else if (wKind === 'CLUSTER_MORTAR') {
             c.secondaryAmmo -= 1;
             c.recoilTimer = 0.18;
@@ -1219,7 +1405,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
               26,
               '#A855F7'
             );
-            if (c.isHuman) SoundFX.playRocketLaunch();
+            if (c.isHuman) FiredUpAudio.playMortarLaunch();
           } else {
             // DUMB_ROCKET
             c.secondaryAmmo -= 1;
@@ -1237,7 +1423,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
               15,
               '#10B981'
             );
-            if (c.isHuman) SoundFX.playRocketLaunch();
+            if (c.isHuman) FiredUpAudio.playDumbRocket();
           }
 
           if (c.secondaryAmmo <= 0) {
@@ -1324,6 +1510,12 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
           const hitDist = p.pos.distanceTo(tmpVecA.current.set(c.pos.x, c.pos.y + 1.8, c.pos.z));
           if (hitDist < 4.2) {
             explodedAt = p.pos.clone();
+            if (p.kind === 'CHAINGUN') {
+              const attackerIsHuman = Boolean(combatants[p.ownerId]?.isHuman);
+              if (c.isHuman || attackerIsHuman) {
+                FiredUpAudio.playHitMetal(c.isHuman ? 1.0 : 0.72);
+              }
+            }
             applyVehicleDamage(c, p.ownerId, p.damage, p.damagePctOfMaxHp, p.kind);
             break;
           }
@@ -1331,7 +1523,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
 
         // World obstacle / terrain / tunnel roof collision
         if (!explodedAt) {
-          const worldHit = checkProjectileWorldCollision(prevPos, p.pos, colliders);
+          const worldHit = checkProjectileWorldCollision(prevPos, p.pos, colliders, arenaSpec.id);
           if (worldHit.hit) {
             explodedAt = worldHit.hitPoint;
           }
@@ -1350,6 +1542,19 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
                 : 1.25;
             vfxRef.current?.spawnExplosion(explodedAt.x, explodedAt.y, explodedAt.z, expScale, p.color);
             vfxRef.current?.emitImpactSparks(explodedAt.x, explodedAt.y, explodedAt.z, p.color, 12);
+
+            let minHumanDist = Infinity;
+            for (let h = 0; h < combatants.length; h++) {
+              if (!combatants[h].isHuman) continue;
+              const dHum = combatants[h].pos.distanceTo(explodedAt);
+              if (dHum < minHumanDist) minHumanDist = dHum;
+            }
+            const attackerIsHuman = Boolean(combatants[p.ownerId]?.isHuman);
+            if (minHumanDist < 190 || attackerIsHuman) {
+              const distScale = minHumanDist < Infinity ? Math.max(0.28, 1 - minHumanDist / 210) : 0.6;
+              FiredUpAudio.playMissileExplosion(distScale);
+            }
+
             if (p.splashRadius > 0) {
               spawnShockwave(explodedAt, p.splashRadius, p.color, 0.36);
               for (let s = 0; s < combatants.length; s++) {
@@ -1579,6 +1784,8 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
       gl.setScissorTest(true);
 
       perspCam.aspect = vw / Math.max(1, vh);
+      perspCam.near = 0.6;
+      perspCam.far = 6500;
       perspCam.fov = c.adsActive ? 40 : 62 + Math.min(12, Math.abs(c.speed) * 0.1);
       perspCam.updateProjectionMatrix();
 
@@ -1594,7 +1801,7 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
       if (c.inTunnel) {
         camY = Math.min(camY, TUNNEL_ROOF_BOTTOM_Y - 2.2);
       } else {
-        camY = Math.max(camY, sampleGroundTerrainY(camX, camZ) + 2.4);
+        camY = Math.max(camY, sampleGroundTerrainY(camX, camZ, arenaSpec.id) + 2.4);
       }
 
       if (c.shakeTimer > 0) {
@@ -1620,6 +1827,11 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
     gl.setScissorTest(false);
     gl.autoClear = prevAutoClear;
 
+    const p1 = combatants[0];
+    const engineActive = !paused && !matchWinnerRef.current && Boolean(p1 && !p1.eliminated);
+    const speedRatio = p1 ? Math.abs(p1.speed) / Math.max(1, p1.spec.topSpeed) : 0;
+    FiredUpAudio.updateEngineLoop(p1 ? p1.spec.chassisType : 'buggy', speedRatio, engineActive);
+
     // --- THROTTLED HUD SNAPSHOT (~15 Hz) ---
     hudAccumRef.current += dt;
     if (hudAccumRef.current >= 0.066) {
@@ -1632,7 +1844,14 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
       const viewports: ViewportHudSnapshot[] = [];
       for (let vpIdx = 0; vpIdx < resolvedViewCount; vpIdx++) {
         const c = combatants[vpIdx % combatants.length];
-        const lockTgt = findBestLockTarget(c, combatants, colliders, 440);
+        const lockTgt = findBestLockTarget(c, combatants, colliders, arenaSpec.id, 440);
+        if (vpIdx === 0) {
+          const lockId = !paused && !matchWinnerRef.current && !c.eliminated && lockTgt ? lockTgt.id : -1;
+          if (lockId >= 0 && lockId !== lastLockTargetIdRef.current) {
+            FiredUpAudio.playLockOn();
+          }
+          lastLockTargetIdRef.current = lockId;
+        }
         const inHill =
           gameMode === 'koth' &&
           Math.hypot(c.pos.x - hillPosRef.current.x, c.pos.z - hillPosRef.current.z) <= HILL_RADIUS;
@@ -1747,51 +1966,96 @@ const FiredUpCombatScene: React.FC<FiredUpCombatSceneProps> = ({
   );
 };
 
-const FiredUpTacticalRadar: React.FC<{ hud: FiredUpHudSnapshot; arenaHalfSize: number }> = ({
+const FiredUpTacticalRadar: React.FC<{ hud: FiredUpHudSnapshot; arenaSpec: ArenaMapSpec }> = ({
   hud,
-  arenaHalfSize,
+  arenaSpec,
 }) => {
+  const arenaHalfSize = arenaSpec.arenaHalfSize;
   const toMap = (coord: number) => 76 + (coord / arenaHalfSize) * 68;
   const p1 = hud.viewports[0];
 
   return (
-    <div className="pointer-events-none select-none border border-[#F59E0B]/40 bg-[#090B0E]/88 p-2 shadow-2xl backdrop-blur-sm">
-      <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-[#F59E0B]">
-        <span>2080M RADAR</span>
-        <span className="text-zinc-400">SECTOR NET</span>
+    <div className="pointer-events-none select-none rounded-xl border border-white/12 bg-[#090B0E]/90 p-2.5 shadow-2xl backdrop-blur-md">
+      <div className="mb-1 flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#F59E0B]">
+        <span>{arenaHalfSize * 2}M RADAR</span>
+        <span className="text-zinc-400">{arenaSpec.sizeTier}</span>
       </div>
-      <svg width={152} height={152} viewBox="0 0 152 152" className="block bg-[#0D1116]">
+      <svg width={152} height={152} viewBox="0 0 152 152" className="block rounded bg-[#0D1116]">
         {/* Outer perimeter & sector crosshairs */}
         <rect x={8} y={8} width={136} height={136} fill="none" stroke="#27272A" strokeWidth={1} />
         <line x1={76} y1={8} x2={76} y2={144} stroke="#1F2937" strokeDasharray="2 3" />
         <line x1={8} y1={76} x2={144} y2={76} stroke="#1F2937" strokeDasharray="2 3" />
-        <circle cx={76} cy={76} r={34} fill="none" stroke="#1F2937" strokeWidth={0.8} />
 
-        {/* Central Viaduct Bridge & N/S Tunnels */}
-        <rect
-          x={toMap(-BRIDGE_HALF_LEN)}
-          y={74.5}
-          width={toMap(BRIDGE_HALF_LEN) - toMap(-BRIDGE_HALF_LEN)}
-          height={3}
-          fill="#64748B"
-          opacity={0.7}
-        />
-        <rect
-          x={toMap(-180)}
-          y={toMap(NORTH_TUNNEL_Z) - 1.5}
-          width={toMap(180) - toMap(-180)}
-          height={3}
-          fill="#F59E0B"
-          opacity={0.4}
-        />
-        <rect
-          x={toMap(-180)}
-          y={toMap(SOUTH_TUNNEL_Z) - 1.5}
-          width={toMap(180) - toMap(-180)}
-          height={3}
-          fill="#F59E0B"
-          opacity={0.4}
-        />
+        {/* Map-Specific Architecture Schematic */}
+        {arenaSpec.id === 'iron-quarry' && (
+          <>
+            <circle cx={76} cy={76} r={24} fill="#F97316" fillOpacity={0.12} stroke="#F97316" strokeWidth={1.2} />
+            <circle cx={76} cy={76} r={42} fill="none" stroke="#52525B" strokeDasharray="3 3" strokeWidth={1} />
+            {[-95, 95].map((px) =>
+              [-95, 95].map((pz) => (
+                <rect
+                  key={`qp-${px}-${pz}`}
+                  x={toMap(px) - 2}
+                  y={toMap(pz) - 2}
+                  width={4}
+                  height={4}
+                  fill="#94A3B8"
+                />
+              ))
+            )}
+          </>
+        )}
+
+        {arenaSpec.id === 'arctic-outpost' && (
+          <>
+            <ellipse
+              cx={76}
+              cy={76}
+              rx={(250 / arenaHalfSize) * 68}
+              ry={(190 / arenaHalfSize) * 68}
+              fill="#38BDF8"
+              fillOpacity={0.18}
+              stroke="#38BDF8"
+              strokeWidth={1.2}
+            />
+            {[-420, 420].map((rz) => (
+              <polygon
+                key={`ar-${rz}`}
+                points={`76,${toMap(rz) - 4} 80,${toMap(rz)} 76,${toMap(rz) + 4} 72,${toMap(rz)}`}
+                fill="#38BDF8"
+              />
+            ))}
+          </>
+        )}
+
+        {arenaSpec.hasCentralBridge && (
+          <>
+            <rect
+              x={toMap(-BRIDGE_HALF_LEN)}
+              y={74.5}
+              width={toMap(BRIDGE_HALF_LEN) - toMap(-BRIDGE_HALF_LEN)}
+              height={3}
+              fill="#64748B"
+              opacity={0.75}
+            />
+            <rect
+              x={toMap(-180)}
+              y={toMap(NORTH_TUNNEL_Z) - 1.5}
+              width={toMap(180) - toMap(-180)}
+              height={3}
+              fill="#F59E0B"
+              opacity={0.45}
+            />
+            <rect
+              x={toMap(-180)}
+              y={toMap(SOUTH_TUNNEL_Z) - 1.5}
+              width={toMap(180) - toMap(-180)}
+              height={3}
+              fill="#F59E0B"
+              opacity={0.45}
+            />
+          </>
+        )}
 
         {/* KOTH Zone */}
         {hud.hillPos && (
@@ -1904,7 +2168,21 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
     const next = !muted;
     setMuted(next);
     SoundFX.setEnabled(!next);
+    FiredUpAudio.setMuted(next);
   };
+
+  useEffect(() => {
+    FiredUpAudio.preload();
+    return () => {
+      FiredUpAudio.stopEngineLoop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'combat' || paused) {
+      FiredUpAudio.stopEngineLoop();
+    }
+  }, [phase, paused]);
 
   // Menu gamepad & Enter navigation
   useEffect(() => {
@@ -2060,6 +2338,7 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
               shadows
               dpr={[1, 1.5]}
               camera={{ position: [0, 3.6, 10.6], fov: 40 }}
+              gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
               className="h-full w-full"
             >
               <FiredUpHangarScene
@@ -2277,6 +2556,8 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
         <div className="my-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
           {FIRED_UP_ARENAS.map((arena, idx) => {
             const active = selectedArenaIdx === idx;
+            const half = arena.arenaHalfSize;
+            const mapPt = (v: number) => 48 + (v / half) * 40;
             return (
               <button
                 key={arena.id}
@@ -2291,9 +2572,16 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
                 }`}
               >
                 <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F59E0B]">
-                      {arena.zoneTag}
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span
+                      className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+                      style={{
+                        borderColor: `${arena.accentColor}55`,
+                        backgroundColor: `${arena.accentColor}1A`,
+                        color: arena.accentColor,
+                      }}
+                    >
+                      {arena.sizeLabel}
                     </span>
                     <div className="flex gap-1">
                       <span
@@ -2310,14 +2598,63 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
                       />
                     </div>
                   </div>
+
+                  {/* Tactical Top-Down Schematic Preview */}
+                  <div className="mb-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#090A0F] p-3">
+                    <svg width={96} height={96} viewBox="0 0 96 96" className="shrink-0 rounded bg-[#0D1017]">
+                      <rect x={6} y={6} width={84} height={84} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={1} />
+                      {arena.id === 'iron-quarry' && (
+                        <>
+                          <circle cx={48} cy={48} r={14} fill="#F97316" fillOpacity={0.22} stroke="#F97316" strokeWidth={1.5} />
+                          <circle cx={48} cy={48} r={26} fill="none" stroke="#71717A" strokeDasharray="3 2" />
+                          <line x1={12} y1={48} x2={84} y2={48} stroke="#52525B" strokeWidth={2} />
+                          <line x1={48} y1={12} x2={48} y2={84} stroke="#52525B" strokeWidth={2} />
+                        </>
+                      )}
+                      {arena.id === 'arctic-outpost' && (
+                        <>
+                          <ellipse cx={48} cy={48} rx={16} ry={12} fill="#38BDF8" fillOpacity={0.28} stroke="#38BDF8" strokeWidth={1.4} />
+                          <rect x={14} y={14} width={68} height={8} fill="#E2E8F0" fillOpacity={0.22} />
+                          <rect x={14} y={74} width={68} height={8} fill="#E2E8F0" fillOpacity={0.22} />
+                          <circle cx={48} cy={24} r={3.5} fill="#38BDF8" />
+                          <circle cx={48} cy={72} r={3.5} fill="#38BDF8" />
+                        </>
+                      )}
+                      {arena.id === 'desert-badlands' && (
+                        <>
+                          <rect x={32} y={45} width={32} height={6} fill="#F59E0B" />
+                          <rect x={38} y={24} width={20} height={4} fill="#94A3B8" />
+                          <rect x={38} y={68} width={20} height={4} fill="#94A3B8" />
+                        </>
+                      )}
+                      {arena.bunkers.map(([bx, bz], bi) => (
+                        <rect
+                          key={bi}
+                          x={mapPt(bx) - 2}
+                          y={mapPt(bz) - 2}
+                          width={4}
+                          height={4}
+                          fill={arena.accentColor}
+                          fillOpacity={0.75}
+                        />
+                      ))}
+                    </svg>
+                    <div className="space-y-1 font-mono text-[10px]">
+                      <div className="font-bold text-white uppercase">TOPOLOGY &amp; COVER</div>
+                      <div className="text-zinc-400 leading-snug">{arena.landmarkSummary}</div>
+                      <div className="text-zinc-500">{arena.bunkers.length} FORTIFIED BUNKERS</div>
+                    </div>
+                  </div>
+
                   <h2 className="text-xl font-bold tracking-tight text-white">{arena.name}</h2>
                   <p className="mt-2 font-mono text-xs leading-relaxed text-zinc-400">
                     {arena.subtitle}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-white/10 pt-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
-                  {active ? 'SELECTED DROP ZONE' : 'SELECT SECTOR'}
+                <div className="mt-5 border-t border-white/10 pt-3 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                  <span>{active ? 'SELECTED DROP ZONE' : 'SELECT SECTOR'}</span>
+                  <span style={{ color: arena.accentColor }}>{arena.sizeTier} MAP</span>
                 </div>
               </button>
             );
@@ -2352,7 +2689,13 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#050608] text-zinc-100">
       {/* Shared Multi-Viewport R3F Canvas */}
-      <Canvas shadows dpr={[1, 1.5]} className="h-full w-full">
+      <Canvas
+        shadows
+        dpr={[1, 1.5]}
+        camera={{ near: 0.6, far: 6500 }}
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+        className="h-full w-full"
+      >
         <FiredUpCombatScene
           arenaSpec={selectedArena}
           gameMode={gameMode}
@@ -2573,10 +2916,16 @@ export const FiredUpGame: React.FC<FiredUpGameProps> = ({ onExitGame, onOpenPair
         </div>
       )}
 
-      {/* Shared Bottom-Center 2080M Radar */}
+      {/* Tactical 2080M Radar (Top-Right below status in 1P so vehicle stays centered & clear) */}
       {hud && !hud.winnerCallsign && (
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-30 -translate-x-1/2">
-          <FiredUpTacticalRadar hud={hud} arenaHalfSize={selectedArena.arenaHalfSize} />
+        <div
+          className={`pointer-events-none absolute z-30 ${
+            viewCount === 1
+              ? 'top-14 right-4'
+              : 'bottom-3 left-1/2 -translate-x-1/2'
+          }`}
+        >
+          <FiredUpTacticalRadar hud={hud} arenaSpec={selectedArena} />
         </div>
       )}
 

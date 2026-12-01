@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  ArenaMapSpec,
   BRIDGE_HALF_LEN,
   BRIDGE_HALF_WIDTH,
   BotBrainState,
@@ -27,6 +28,7 @@ export interface BotControlOutput {
 export interface BotDecisionContext {
   bot: CombatantRuntime;
   dt: number;
+  arenaSpec: ArenaMapSpec;
   allCombatants: CombatantRuntime[];
   crates: SupplyCrateRuntime[];
   projectiles: ProjectileRuntime[];
@@ -81,61 +83,66 @@ function getPreferredCombatRange(chassis: CombatVehicleSpec['chassisType']): num
 function resolveLandmarkRoute(
   bot: CombatantRuntime,
   rawDest: THREE.Vector3,
+  arenaSpec: ArenaMapSpec,
   out: THREE.Vector3
 ): THREE.Vector3 {
   out.copy(rawDest);
 
-  // 1. Exiting an underground tunnel safely via nearest open trench mouth
-  if (bot.inTunnel) {
-    const nearTz =
-      Math.abs(bot.pos.z - NORTH_TUNNEL_Z) < Math.abs(bot.pos.z - SOUTH_TUNNEL_Z)
-        ? NORTH_TUNNEL_Z
-        : SOUTH_TUNNEL_Z;
-    const destInSameTunnel =
-      Math.abs(rawDest.z - nearTz) < TUNNEL_INNER_HALF_W &&
-      Math.abs(rawDest.x) < TUNNEL_HALF_LEN;
-    if (!destInSameTunnel) {
-      const exitSign = rawDest.x >= 0 ? 1 : -1;
-      const mouthX = Math.abs(bot.pos.x) > 35 ? (bot.pos.x >= 0 ? 1 : -1) * 285 : exitSign * 285;
-      return out.set(mouthX, 0, nearTz);
-    }
-    return out;
-  }
-
-  // 2. Staying safely aligned until off Central Bridge ramps
-  if (bot.onBridge) {
-    const destOnBridge =
-      Math.abs(rawDest.z) < BRIDGE_HALF_WIDTH && Math.abs(rawDest.x) <= BRIDGE_HALF_LEN;
-    if (!destOnBridge) {
-      const exitSign = Math.abs(bot.pos.x) > 30 ? (bot.pos.x >= 0 ? 1 : -1) : rawDest.x >= 0 ? 1 : -1;
-      return out.set(exitSign * 350, 0, 0);
-    }
-    return out;
-  }
-
-  // 3. Approaching North or South Tunnel interior crate from above ground -> enter via trench mouth
-  for (const tz of [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z]) {
-    if (
-      Math.abs(rawDest.z - tz) < TUNNEL_INNER_HALF_W &&
-      Math.abs(rawDest.x) < TUNNEL_HALF_LEN - 20 &&
-      rawDest.y < 0
-    ) {
-      const alignedInTrench =
-        Math.abs(bot.pos.z - tz) < 18 && Math.abs(bot.pos.x) > TUNNEL_HALF_LEN + 25;
-      if (!alignedInTrench) {
-        const signX = bot.pos.x >= 0 ? 1 : -1;
-        return out.set(signX * 295, 0, tz);
+  if (arenaSpec.hasTunnels) {
+    // 1. Exiting an underground tunnel safely via nearest open trench mouth
+    if (bot.inTunnel) {
+      const nearTz =
+        Math.abs(bot.pos.z - NORTH_TUNNEL_Z) < Math.abs(bot.pos.z - SOUTH_TUNNEL_Z)
+          ? NORTH_TUNNEL_Z
+          : SOUTH_TUNNEL_Z;
+      const destInSameTunnel =
+        Math.abs(rawDest.z - nearTz) < TUNNEL_INNER_HALF_W &&
+        Math.abs(rawDest.x) < TUNNEL_HALF_LEN;
+      if (!destInSameTunnel) {
+        const exitSign = rawDest.x >= 0 ? 1 : -1;
+        const mouthX = Math.abs(bot.pos.x) > 35 ? (bot.pos.x >= 0 ? 1 : -1) * 285 : exitSign * 285;
+        return out.set(mouthX, 0, nearTz);
       }
       return out;
     }
+
+    // 3. Approaching North or South Tunnel interior crate from above ground -> enter via trench mouth
+    for (const tz of [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z]) {
+      if (
+        Math.abs(rawDest.z - tz) < TUNNEL_INNER_HALF_W &&
+        Math.abs(rawDest.x) < TUNNEL_HALF_LEN - 20 &&
+        rawDest.y < 0
+      ) {
+        const alignedInTrench =
+          Math.abs(bot.pos.z - tz) < 18 && Math.abs(bot.pos.x) > TUNNEL_HALF_LEN + 25;
+        if (!alignedInTrench) {
+          const signX = bot.pos.x >= 0 ? 1 : -1;
+          return out.set(signX * 295, 0, tz);
+        }
+        return out;
+      }
+    }
   }
 
-  // 4. Approaching Central Viaduct Bridge top deck -> enter via West/East ramp end
-  if (rawDest.y > 16 && Math.hypot(rawDest.x, rawDest.z) < 50) {
-    const alignedAtRamp = Math.abs(bot.pos.z) < 16 && Math.abs(bot.pos.x) > 130 && Math.abs(bot.pos.x) <= 370;
-    if (!alignedAtRamp) {
-      const signX = bot.pos.x >= 0 ? 1 : -1;
-      return out.set(signX * 355, 0, 0);
+  if (arenaSpec.hasCentralBridge) {
+    // 2. Staying safely aligned until off Central Bridge ramps
+    if (bot.onBridge) {
+      const destOnBridge =
+        Math.abs(rawDest.z) < BRIDGE_HALF_WIDTH && Math.abs(rawDest.x) <= BRIDGE_HALF_LEN;
+      if (!destOnBridge) {
+        const exitSign = Math.abs(bot.pos.x) > 30 ? (bot.pos.x >= 0 ? 1 : -1) : rawDest.x >= 0 ? 1 : -1;
+        return out.set(exitSign * 350, 0, 0);
+      }
+      return out;
+    }
+
+    // 4. Approaching Central Viaduct Bridge top deck -> enter via West/East ramp end
+    if (rawDest.y > 16 && Math.hypot(rawDest.x, rawDest.z) < 50) {
+      const alignedAtRamp = Math.abs(bot.pos.z) < 16 && Math.abs(bot.pos.x) > 130 && Math.abs(bot.pos.x) <= 370;
+      if (!alignedAtRamp) {
+        const signX = bot.pos.x >= 0 ? 1 : -1;
+        return out.set(signX * 355, 0, 0);
+      }
     }
   }
 
@@ -213,6 +220,7 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
   const {
     bot,
     dt,
+    arenaSpec,
     allCombatants,
     crates,
     projectiles,
@@ -302,12 +310,12 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
   const hpRatio = bot.hp / Math.max(1, bot.maxHp);
   const repairThreshold = bot.spec.chassisType === 'buggy' || bot.spec.chassisType === 'rally' ? 0.5 : 0.38;
 
-  if (incomingHydra && !isUnderOverheadCover(bot)) {
+  if (incomingHydra && !isUnderOverheadCover(bot) && (arenaSpec.hasCentralBridge || arenaSpec.hasTunnels)) {
     brain.state = 'EVADE_HYDRA';
     // Choose nearest overhead cover: Under Central Viaduct Bridge OR North/South Tunnel mouth
-    const dBridge = Math.hypot(bot.pos.x, bot.pos.z);
-    const dNorth = Math.hypot(bot.pos.x, bot.pos.z - NORTH_TUNNEL_Z);
-    const dSouth = Math.hypot(bot.pos.x, bot.pos.z - SOUTH_TUNNEL_Z);
+    const dBridge = arenaSpec.hasCentralBridge ? Math.hypot(bot.pos.x, bot.pos.z) : Infinity;
+    const dNorth = arenaSpec.hasTunnels ? Math.hypot(bot.pos.x, bot.pos.z - NORTH_TUNNEL_Z) : Infinity;
+    const dSouth = arenaSpec.hasTunnels ? Math.hypot(bot.pos.x, bot.pos.z - SOUTH_TUNNEL_Z) : Infinity;
     if (dBridge <= dNorth && dBridge <= dSouth && !bot.onBridge) {
       _goal.set(Math.max(-90, Math.min(90, bot.pos.x)), 0, 0);
     } else {
@@ -316,19 +324,22 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
     }
   } else if (
     hpRatio < repairThreshold &&
-    (crates[10]?.respawnTimer <= 0 || crates[11]?.respawnTimer <= 0)
+    crates.some((cr) => cr.kind === 'REPAIR' && cr.respawnTimer <= 0)
   ) {
     brain.state = 'SEEK_REPAIR';
-    const c10 = crates[10];
-    const c11 = crates[11];
-    if (c10.respawnTimer <= 0 && c11.respawnTimer <= 0) {
-      const pick =
-        c10.pos.distanceToSquared(bot.pos) < c11.pos.distanceToSquared(bot.pos) ? c10 : c11;
-      _goal.copy(pick.pos);
-    } else if (c10.respawnTimer <= 0) {
-      _goal.copy(c10.pos);
-    } else {
-      _goal.copy(c11.pos);
+    let bestRepair: SupplyCrateRuntime | null = null;
+    let bestDistSq = Infinity;
+    for (let i = 0; i < crates.length; i++) {
+      const cr = crates[i];
+      if (cr.kind !== 'REPAIR' || cr.respawnTimer > 0) continue;
+      const dSq = cr.pos.distanceToSquared(bot.pos);
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestRepair = cr;
+      }
+    }
+    if (bestRepair) {
+      _goal.copy(bestRepair.pos);
     }
   } else if (
     !bot.secondaryWeapon &&
@@ -380,7 +391,10 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
     brain.state = 'COMBAT_ENGAGE';
     const idealDist = getPreferredCombatRange(bot.spec.chassisType);
     const dToTarget = bestTarget.pos.distanceTo(bot.pos);
-    if (dToTarget < idealDist * 1.15 && hasClearLineOfSight(bot.pos, bestTarget.pos, colliders)) {
+    if (
+      dToTarget < idealDist * 1.15 &&
+      hasClearLineOfSight(bot.pos, bestTarget.pos, colliders, arenaSpec.id)
+    ) {
       // Strafe / flank orbit around enemy instead of nose-ramming!
       const ang =
         Math.atan2(bot.pos.x - bestTarget.pos.x, bot.pos.z - bestTarget.pos.z) +
@@ -395,11 +409,12 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
     }
   } else {
     brain.state = 'PATROL_FLANK';
-    _goal.set(Math.sin(bot.id * 1.7) * 240, 0, Math.cos(bot.id * 1.3) * 180);
+    const pSpan = arenaSpec.arenaHalfSize * 0.28;
+    _goal.set(Math.sin(bot.id * 1.7) * pSpan, 0, Math.cos(bot.id * 1.3) * pSpan * 0.8);
   }
 
   // Elevation-aware landmark waypoint routing
-  resolveLandmarkRoute(bot, _goal, _routedGoal);
+  resolveLandmarkRoute(bot, _goal, arenaSpec, _routedGoal);
 
   // Desired steering angle toward routed navigation target
   const dxGoal = _routedGoal.x - bot.pos.x;
@@ -424,7 +439,8 @@ export function computeBotControl(ctx: BotDecisionContext): BotControlOutput {
   if (bestTarget) {
     const distToEnemy = bestTarget.pos.distanceTo(bot.pos);
     const sameLayer = Math.abs(bestTarget.pos.y - bot.pos.y) < 18 || bot.onBridge || distToEnemy > 140;
-    const clearLos = distToEnemy < 420 && hasClearLineOfSight(bot.pos, bestTarget.pos, colliders);
+    const clearLos =
+      distToEnemy < 420 && hasClearLineOfSight(bot.pos, bestTarget.pos, colliders, arenaSpec.id);
 
     // Ballistic lead prediction for moving targets
     const leadSpeed = bot.secondaryWeapon === 'AT_CANNON' ? 240 : 210;

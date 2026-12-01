@@ -147,6 +147,14 @@ export interface ArenaMapSpec {
   name: string;
   subtitle: string;
   zoneTag: string;
+  sizeTier: 'SMALL' | 'MEDIUM' | 'LARGE';
+  sizeLabel: string;
+  landmarkSummary: string;
+  hasCentralBridge: boolean;
+  hasTunnels: boolean;
+  spawns: { x: number; z: number; heading: number }[];
+  hillSpots: { x: number; z: number }[];
+  bombTargetZ: number;
   skyColor: string;
   fogColor: string;
   groundLowColor: string;
@@ -162,11 +170,128 @@ export interface ArenaMapSpec {
 
 export const FIRED_UP_ARENAS: ArenaMapSpec[] = [
   {
-    id: 'desert-badlands',
-    name: 'SCORCHED BADLANDS // SECTOR 01',
+    id: 'iron-quarry',
+    name: 'REPUBLIC SLAG QUARRY // SECTOR 01',
     subtitle:
-      '2080x2080m Desert Warfront: Central Viaduct Bridge (LASER 1HKO), North & South Underground Bunker Tunnels (HYDRA JAVELIN), and Pillbox Hills',
-    zoneTag: '2080M WARFRONT // BRIDGE & 2X TUNNELS',
+      'Tight 960x960m Open-Pit Mine: Sunken Smelter Pit, Overhead Ore Crane Gantry, 4 Blast-Furnace Pillars & Fast Close-Quarters Brawl',
+    zoneTag: 'SMALL // 960M PIT BRAWL',
+    sizeTier: 'SMALL',
+    sizeLabel: 'SMALL // 960M',
+    landmarkSummary: 'Sunken Smelter Pit + Crane Gantry + 4 Pillars',
+    hasCentralBridge: false,
+    hasTunnels: false,
+    spawns: [
+      { x: -335, z: -335, heading: Math.PI * 0.25 },
+      { x: 335, z: 335, heading: -Math.PI * 0.75 },
+      { x: 335, z: -335, heading: -Math.PI * 0.25 },
+      { x: -335, z: 335, heading: Math.PI * 0.75 },
+      { x: 0, z: -375, heading: 0 },
+      { x: 0, z: 375, heading: Math.PI },
+    ],
+    hillSpots: [
+      { x: 0, z: 0 },
+      { x: 0, z: -230 },
+      { x: 230, z: 0 },
+      { x: 0, z: 230 },
+      { x: -230, z: 0 },
+    ],
+    bombTargetZ: 340,
+    skyColor: '#6D6560',
+    fogColor: '#524B47',
+    groundLowColor: '#262120',
+    groundMidColor: '#44403C',
+    groundHighColor: '#78716C',
+    concreteColor: '#57534E',
+    bunkerColor: '#3F3A36',
+    accentColor: '#F97316',
+    terrainTexturePath: '/assets/firedup/textures/tex_terrain_quarry.png',
+    arenaHalfSize: 480,
+    bunkers: [
+      [-215, -215, 34, 34, 15],
+      [215, -215, 34, 34, 15],
+      [-215, 215, 34, 34, 15],
+      [215, 215, 34, 34, 15],
+      [-310, 0, 28, 48, 14],
+      [310, 0, 28, 48, 14],
+      [0, -310, 48, 28, 14],
+      [0, 310, 48, 28, 14],
+    ],
+  },
+  {
+    id: 'arctic-outpost',
+    name: 'SIBERIA RADAR VALLEY // SECTOR 02',
+    subtitle:
+      'Medium 1440x1440m Glacial Basin: Reflective Frozen Central Lake, Twin Spinning Radar Citadels & Snow-Capped North/South Ridges',
+    zoneTag: 'MEDIUM // 1440M GLACIAL BASIN',
+    sizeTier: 'MEDIUM',
+    sizeLabel: 'MEDIUM // 1440M',
+    landmarkSummary: 'Frozen Central Lake + 2 Radar Citadels + Ridge Passes',
+    hasCentralBridge: false,
+    hasTunnels: false,
+    spawns: [
+      { x: -500, z: -480, heading: Math.PI * 0.25 },
+      { x: 500, z: 480, heading: -Math.PI * 0.75 },
+      { x: 500, z: -480, heading: -Math.PI * 0.25 },
+      { x: -500, z: 480, heading: Math.PI * 0.75 },
+      { x: -560, z: 0, heading: Math.PI * 0.5 },
+      { x: 560, z: 0, heading: -Math.PI * 0.5 },
+    ],
+    hillSpots: [
+      { x: 0, z: 0 },
+      { x: 0, z: -310 },
+      { x: 310, z: 0 },
+      { x: 0, z: 310 },
+      { x: -310, z: 0 },
+    ],
+    bombTargetZ: 490,
+    skyColor: '#8CA3B5',
+    fogColor: '#7B92A6',
+    groundLowColor: '#3B4D5E',
+    groundMidColor: '#6D8294',
+    groundHighColor: '#CBD5E1',
+    concreteColor: '#525E6B',
+    bunkerColor: '#3A4652',
+    accentColor: '#38BDF8',
+    terrainTexturePath: '/assets/firedup/textures/tex_terrain_arctic.png',
+    arenaHalfSize: 720,
+    bunkers: [
+      [-235, -225, 42, 34, 16],
+      [235, -225, 42, 34, 16],
+      [-235, 225, 42, 34, 16],
+      [235, 225, 42, 34, 16],
+      [-430, -145, 40, 44, 17],
+      [430, -145, 40, 44, 17],
+      [-430, 145, 40, 44, 17],
+      [430, 145, 40, 44, 17],
+    ],
+  },
+  {
+    id: 'desert-badlands',
+    name: 'SCORCHED BADLANDS // SECTOR 03',
+    subtitle:
+      'Large 2080x2080m Desert Warfront: Central Viaduct Bridge (LASER 1HKO), North & South Underground Bunker Tunnels (HYDRA JAVELIN) & Rolling Dunes',
+    zoneTag: 'LARGE // 2080M BRIDGE & 2X TUNNELS',
+    sizeTier: 'LARGE',
+    sizeLabel: 'LARGE // 2080M',
+    landmarkSummary: 'High Viaduct Bridge + 2 Underground Tunnels + 12 Bunkers',
+    hasCentralBridge: true,
+    hasTunnels: true,
+    spawns: [
+      { x: -640, z: -640, heading: Math.PI * 0.25 },
+      { x: 640, z: 640, heading: -Math.PI * 0.75 },
+      { x: 640, z: -640, heading: -Math.PI * 0.25 },
+      { x: -640, z: 640, heading: Math.PI * 0.75 },
+      { x: 0, z: -790, heading: 0 },
+      { x: 0, z: 790, heading: Math.PI },
+    ],
+    hillSpots: [
+      { x: 0, z: 0 },
+      { x: 0, z: -340 },
+      { x: 380, z: 0 },
+      { x: 0, z: 340 },
+      { x: -380, z: 0 },
+    ],
+    bombTargetZ: 680,
     skyColor: '#C89D66',
     fogColor: '#B58952',
     groundLowColor: '#6E4E2E',
@@ -174,7 +299,7 @@ export const FIRED_UP_ARENAS: ArenaMapSpec[] = [
     groundHighColor: '#B8915E',
     concreteColor: '#7A7468',
     bunkerColor: '#5C5346',
-    accentColor: '#D97706',
+    accentColor: '#F59E0B',
     terrainTexturePath: '/assets/firedup/textures/tex_terrain_desert.png',
     arenaHalfSize: 1040,
     bunkers: [
@@ -190,68 +315,6 @@ export const FIRED_UP_ARENAS: ArenaMapSpec[] = [
       [460, 0, 38, 72, 16],
       [0, -240, 64, 30, 15],
       [0, 240, 64, 30, 15],
-    ],
-  },
-  {
-    id: 'arctic-outpost',
-    name: 'SIBERIA RADAR VALLEY // SECTOR 02',
-    subtitle:
-      '2080x2080m Arctic Valley: High Viaduct Overpass Above Frozen Gorge, Subterranean Bunker Tunnels, and Radar Arrays',
-    zoneTag: '2080M ARCTIC VALLEY // VIADUCT & BUNKERS',
-    skyColor: '#8CA3B5',
-    fogColor: '#7B92A6',
-    groundLowColor: '#3B4D5E',
-    groundMidColor: '#6D8294',
-    groundHighColor: '#CBD5E1',
-    concreteColor: '#525E6B',
-    bunkerColor: '#3A4652',
-    accentColor: '#38BDF8',
-    terrainTexturePath: '/assets/firedup/textures/tex_terrain_arctic.png',
-    arenaHalfSize: 1040,
-    bunkers: [
-      [-260, -220, 48, 38, 17],
-      [260, -220, 48, 38, 17],
-      [-260, 220, 48, 38, 17],
-      [260, 220, 48, 38, 17],
-      [-540, -300, 50, 46, 18],
-      [540, -300, 50, 46, 18],
-      [-540, 300, 50, 46, 18],
-      [540, 300, 50, 46, 18],
-      [-450, 0, 42, 68, 16],
-      [450, 0, 42, 68, 16],
-      [0, -250, 70, 32, 16],
-      [0, 250, 70, 32, 16],
-    ],
-  },
-  {
-    id: 'iron-quarry',
-    name: 'REPUBLIC SLAG QUARRY // SECTOR 03',
-    subtitle:
-      '2080x2080m Iron Strip Mine Crater: Deep Excavation Pits, High Crane Overpass, and North/South Underground Supply Tunnels',
-    zoneTag: '2080M QUARRY CRATER // MULTI-TIER',
-    skyColor: '#78716C',
-    fogColor: '#57534E',
-    groundLowColor: '#292524',
-    groundMidColor: '#44403C',
-    groundHighColor: '#78716C',
-    concreteColor: '#57534E',
-    bunkerColor: '#3F3A36',
-    accentColor: '#10B981',
-    terrainTexturePath: '/assets/firedup/textures/tex_terrain_quarry.png',
-    arenaHalfSize: 1040,
-    bunkers: [
-      [-290, -195, 44, 44, 17],
-      [290, -195, 44, 44, 17],
-      [-290, 195, 44, 44, 17],
-      [290, 195, 44, 44, 17],
-      [-510, -350, 48, 48, 19],
-      [510, -350, 48, 48, 19],
-      [-510, 350, 48, 48, 19],
-      [510, 350, 48, 48, 19],
-      [-460, 0, 40, 74, 17],
-      [460, 0, 40, 74, 17],
-      [0, -245, 62, 34, 16],
-      [0, 245, 62, 34, 16],
     ],
   },
 ];
@@ -343,7 +406,50 @@ export function getCentralBridgeDeckY(x: number): number {
   return BRIDGE_DECK_HEIGHT * 0.5 * (1 + Math.cos(u * Math.PI));
 }
 
-export function sampleGroundTerrainY(x: number, z: number): number {
+export function sampleGroundTerrainY(
+  x: number,
+  z: number,
+  arenaId = 'desert-badlands'
+): number {
+  if (arenaId === 'iron-quarry') {
+    const r = Math.hypot(x, z);
+    // 4 smooth N/S/E/W haul-road ramps leading down into the central pit
+    const cardinalAlign = Math.max(Math.abs(x), Math.abs(z)) / Math.max(1, r);
+    const onHaulRamp = cardinalAlign > 0.92;
+    let baseBowl = 0;
+    if (r < 165) {
+      baseBowl = -10.0;
+    } else if (r < 275) {
+      const t = smoothstep01((r - 165) / 110);
+      baseBowl = -10.0 + t * 11.5;
+    } else if (r < 340) {
+      baseBowl = 1.5 + smoothstep01((r - 275) / 65) * 9.5;
+    } else {
+      baseBowl = 11.0 + Math.sin(x * 0.014) * Math.cos(z * 0.014) * 3.5;
+    }
+    if (onHaulRamp && r > 155 && r < 350) {
+      const rampLerp = smoothstep01((r - 155) / 185);
+      baseBowl = -9.5 + rampLerp * 20.0;
+    }
+    return baseBowl;
+  }
+
+  if (arenaId === 'arctic-outpost') {
+    // Frozen flat central lake ellipse + high sweeping North/South glacial ridges + open E/W passes
+    const lakeMetric = Math.hypot(x / 250, z / 190);
+    if (lakeMetric <= 1.0) {
+      return -4.5;
+    }
+    const ridgeWeight = smoothstep01((Math.abs(z) - 210) / 190);
+    const lakeTransition = smoothstep01((lakeMetric - 1.0) / 0.38);
+    const glacialHills =
+      Math.sin(x * 0.0085) * Math.cos(z * 0.0085) * 8.5 +
+      ridgeWeight * 16.5 +
+      Math.cos(x * 0.018) * Math.sin(z * 0.015) * 3.2;
+    return -4.5 * (1 - lakeTransition) + glacialHills * lakeTransition;
+  }
+
+  // Default / 'desert-badlands' (Large 2080x2080 warfront with Central Viaduct & Tunnels)
   let bridgeApproachFlatten = 1.0;
   if (Math.abs(x) >= 125 && Math.abs(x) <= 415 && Math.abs(z) <= 78) {
     const zx = smoothstep01((Math.abs(z) - 28) / 50);
@@ -396,27 +502,30 @@ export function sampleLayeredSurfaceY(
   wx: number,
   wz: number,
   refY: number,
-  wasOnBridge = false
+  wasOnBridge = false,
+  arenaId = 'desert-badlands'
 ): {
   y: number;
   layer: 'ground' | 'bridge' | 'tunnel_roof' | 'tunnel_inside';
 } {
-  const groundY = sampleGroundTerrainY(wx, wz);
+  const groundY = sampleGroundTerrainY(wx, wz, arenaId);
 
-  if (Math.abs(wx) <= BRIDGE_HALF_LEN && Math.abs(wz) <= BRIDGE_HALF_WIDTH) {
-    const deckY = getCentralBridgeDeckY(wx);
-    if (wasOnBridge || refY >= deckY - 6.0) {
-      return { y: deckY + 0.06, layer: 'bridge' };
-    }
-  }
-
-  for (const tz of [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z]) {
-    if (Math.abs(wx) <= TUNNEL_HALF_LEN && Math.abs(wz - tz) <= TUNNEL_INNER_HALF_W + 5.0) {
-      if (refY >= TUNNEL_ROOF_TOP_Y - 3.0) {
-        return { y: TUNNEL_ROOF_TOP_Y, layer: 'tunnel_roof' };
+  if (arenaId === 'desert-badlands') {
+    if (Math.abs(wx) <= BRIDGE_HALF_LEN && Math.abs(wz) <= BRIDGE_HALF_WIDTH) {
+      const deckY = getCentralBridgeDeckY(wx);
+      if (wasOnBridge || refY >= deckY - 6.0) {
+        return { y: deckY + 0.06, layer: 'bridge' };
       }
-      if (Math.abs(wz - tz) <= TUNNEL_INNER_HALF_W) {
-        return { y: groundY, layer: 'tunnel_inside' };
+    }
+
+    for (const tz of [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z]) {
+      if (Math.abs(wx) <= TUNNEL_HALF_LEN && Math.abs(wz - tz) <= TUNNEL_INNER_HALF_W + 5.0) {
+        if (refY >= TUNNEL_ROOF_TOP_Y - 3.0) {
+          return { y: TUNNEL_ROOF_TOP_Y, layer: 'tunnel_roof' };
+        }
+        if (Math.abs(wz - tz) <= TUNNEL_INNER_HALF_W) {
+          return { y: groundY, layer: 'tunnel_inside' };
+        }
       }
     }
   }
@@ -429,14 +538,15 @@ export function resolveVehicleFourWheelPose(
   z: number,
   currentY: number,
   heading: number,
-  wasOnBridge = false
+  wasOnBridge = false,
+  arenaId = 'desert-badlands'
 ): {
   y: number;
   pitch: number;
   roll: number;
   layer: 'ground' | 'bridge' | 'tunnel_roof' | 'tunnel_inside';
 } {
-  const center = sampleLayeredSurfaceY(x, z, currentY, wasOnBridge);
+  const center = sampleLayeredSurfaceY(x, z, currentY, wasOnBridge, arenaId);
   const fwdX = Math.sin(heading);
   const fwdZ = Math.cos(heading);
   const rightX = Math.cos(heading);
@@ -449,25 +559,29 @@ export function resolveVehicleFourWheelPose(
     x + fwdX * halfWheelbase,
     z + fwdZ * halfWheelbase,
     center.y,
-    center.layer === 'bridge' || wasOnBridge
+    center.layer === 'bridge' || wasOnBridge,
+    arenaId
   ).y;
   const hRear = sampleLayeredSurfaceY(
     x - fwdX * halfWheelbase,
     z - fwdZ * halfWheelbase,
     center.y,
-    center.layer === 'bridge' || wasOnBridge
+    center.layer === 'bridge' || wasOnBridge,
+    arenaId
   ).y;
   const hRight = sampleLayeredSurfaceY(
     x + rightX * halfTrack,
     z + rightZ * halfTrack,
     center.y,
-    center.layer === 'bridge' || wasOnBridge
+    center.layer === 'bridge' || wasOnBridge,
+    arenaId
   ).y;
   const hLeft = sampleLayeredSurfaceY(
     x - rightX * halfTrack,
     z - rightZ * halfTrack,
     center.y,
-    center.layer === 'bridge' || wasOnBridge
+    center.layer === 'bridge' || wasOnBridge,
+    arenaId
   ).y;
 
   const avgY = (center.y * 2 + hFront + hRear + hRight + hLeft) / 6;
@@ -503,18 +617,36 @@ export function getArenaPropTransforms(arenaSpec: ArenaMapSpec): ArenaPropTransf
     return seed / 0xffffffff;
   };
 
-  let attempts = 0;
-  while (items.length < 52 && attempts < 450) {
-    attempts++;
-    const px = (rand() - 0.5) * 1650;
-    const pz = (rand() - 0.5) * 1650;
+  const targetCount =
+    arenaSpec.sizeTier === 'SMALL' ? 24 : arenaSpec.sizeTier === 'MEDIUM' ? 42 : 52;
+  const spread = arenaSpec.arenaHalfSize * 1.58;
 
-    // Avoid Central Bridge & Approaches, North/South Tunnels, Bunkers, and Spawn Zones
-    if (Math.abs(px) < 395 && Math.abs(pz) < 82) continue;
-    if (Math.abs(px) < 330 && Math.abs(pz - NORTH_TUNNEL_Z) < 78) continue;
-    if (Math.abs(px) < 330 && Math.abs(pz - SOUTH_TUNNEL_Z) < 78) continue;
-    if (Math.hypot(Math.abs(px) - 640, Math.abs(pz) - 640) < 42) continue;
-    if (Math.hypot(px, Math.abs(pz) - 790) < 42) continue;
+  let attempts = 0;
+  while (items.length < targetCount && attempts < 550) {
+    attempts++;
+    const px = (rand() - 0.5) * spread;
+    const pz = (rand() - 0.5) * spread;
+
+    if (arenaSpec.id === 'iron-quarry') {
+      if (Math.hypot(px, pz) < 185) continue;
+      if (Math.abs(px) < 42 || Math.abs(pz) < 42) continue;
+    } else if (arenaSpec.id === 'arctic-outpost') {
+      if (Math.hypot(px / 270, pz / 210) < 1.05) continue;
+      if (Math.abs(px) < 55 && Math.abs(Math.abs(pz) - 420) < 60) continue;
+    } else {
+      if (Math.abs(px) < 395 && Math.abs(pz) < 82) continue;
+      if (Math.abs(px) < 330 && Math.abs(pz - NORTH_TUNNEL_Z) < 78) continue;
+      if (Math.abs(px) < 330 && Math.abs(pz - SOUTH_TUNNEL_Z) < 78) continue;
+    }
+
+    let nearSpawn = false;
+    for (let s = 0; s < arenaSpec.spawns.length; s++) {
+      if (Math.hypot(px - arenaSpec.spawns[s].x, pz - arenaSpec.spawns[s].z) < 46) {
+        nearSpawn = true;
+        break;
+      }
+    }
+    if (nearSpawn) continue;
 
     let nearBunker = false;
     for (let b = 0; b < arenaSpec.bunkers.length; b++) {
@@ -526,8 +658,8 @@ export function getArenaPropTransforms(arenaSpec: ArenaMapSpec): ArenaPropTransf
     }
     if (nearBunker) continue;
 
-    const py = sampleGroundTerrainY(px, pz);
-    const scale = 3.5 + rand() * 5.2;
+    const py = sampleGroundTerrainY(px, pz, arenaSpec.id);
+    const scale = arenaSpec.sizeTier === 'SMALL' ? 2.6 + rand() * 3.4 : 3.5 + rand() * 5.2;
     items.push({
       x: px,
       y: py,
@@ -567,7 +699,7 @@ export function buildArenaWorldColliders(arenaSpec: ArenaMapSpec): WorldCollider
   const half = arenaSpec.arenaHalfSize;
 
   arenaSpec.bunkers.forEach(([bx, bz, bw, bd, bh], idx) => {
-    const by = sampleGroundTerrainY(bx, bz);
+    const by = sampleGroundTerrainY(bx, bz, arenaSpec.id);
     boxes.push({
       id: `bunker-${idx}`,
       tag: 'bunker',
@@ -580,125 +712,166 @@ export function buildArenaWorldColliders(arenaSpec: ArenaMapSpec): WorldCollider
     });
   });
 
-  [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z].forEach((tz, tIdx) => {
-    boxes.push({
-      id: `tunnel-nwall-${tIdx}`,
-      tag: 'tunnel_wall',
-      minX: -TUNNEL_HALF_LEN,
-      maxX: TUNNEL_HALF_LEN,
-      minY: TUNNEL_FLOOR_Y - 4,
-      maxY: TUNNEL_ROOF_TOP_Y,
-      minZ: tz - TUNNEL_INNER_HALF_W - 6,
-      maxZ: tz - TUNNEL_INNER_HALF_W,
-    });
-    boxes.push({
-      id: `tunnel-swall-${tIdx}`,
-      tag: 'tunnel_wall',
-      minX: -TUNNEL_HALF_LEN,
-      maxX: TUNNEL_HALF_LEN,
-      minY: TUNNEL_FLOOR_Y - 4,
-      maxY: TUNNEL_ROOF_TOP_Y,
-      minZ: tz + TUNNEL_INNER_HALF_W,
-      maxZ: tz + TUNNEL_INNER_HALF_W + 6,
-    });
-    boxes.push({
-      id: `tunnel-roof-${tIdx}`,
-      tag: 'tunnel_roof',
-      minX: -TUNNEL_HALF_LEN,
-      maxX: TUNNEL_HALF_LEN,
-      minY: TUNNEL_ROOF_BOTTOM_Y,
-      maxY: TUNNEL_ROOF_TOP_Y,
-      minZ: tz - TUNNEL_INNER_HALF_W - 6,
-      maxZ: tz + TUNNEL_INNER_HALF_W + 6,
-    });
-  });
-
-  [-105, -38, 38, 105].forEach((px, pIdx) => {
-    [-16, 16].forEach((pz, sIdx) => {
+  if (arenaSpec.id === 'iron-quarry') {
+    const pillarCoords: [number, number][] = [
+      [-95, -95],
+      [95, -95],
+      [-95, 95],
+      [95, 95],
+    ];
+    pillarCoords.forEach(([px, pz], idx) => {
       boxes.push({
-        id: `bridge-pillar-${pIdx}-${sIdx}`,
+        id: `quarry-pillar-${idx}`,
         tag: 'bridge_pillar',
-        minX: px - 4.0,
-        maxX: px + 4.0,
+        minX: px - 10,
+        maxX: px + 10,
         minY: -18,
-        maxY: BRIDGE_DECK_HEIGHT - 0.5,
-        minZ: pz - 3.5,
-        maxZ: pz + 3.5,
+        maxY: 32,
+        minZ: pz - 10,
+        maxZ: pz + 10,
       });
     });
-  });
+  }
 
-  boxes.push({
-    id: 'bridge-center-deck',
-    tag: 'bridge_deck',
-    minX: -BRIDGE_FLAT_HALF_LEN,
-    maxX: BRIDGE_FLAT_HALF_LEN,
-    minY: BRIDGE_DECK_HEIGHT - 2.2,
-    maxY: BRIDGE_DECK_HEIGHT + 0.2,
-    minZ: -BRIDGE_HALF_WIDTH,
-    maxZ: BRIDGE_HALF_WIDTH,
-  });
+  if (arenaSpec.id === 'arctic-outpost') {
+    [-420, 420].forEach((rz, idx) => {
+      const by = sampleGroundTerrainY(0, rz, arenaSpec.id);
+      boxes.push({
+        id: `arctic-radar-${idx}`,
+        tag: 'bunker',
+        minX: -18,
+        maxX: 18,
+        minY: by - 6,
+        maxY: by + 38,
+        minZ: rz - 18,
+        maxZ: rz + 18,
+      });
+    });
+  }
 
-  // Outer flat span guardrails so vehicles do not accidentally tumble off the overpass
-  boxes.push(
-    {
-      id: 'bridge-guardrail-north',
-      tag: 'bridge_guardrail',
+  if (arenaSpec.hasTunnels) {
+    [NORTH_TUNNEL_Z, SOUTH_TUNNEL_Z].forEach((tz, tIdx) => {
+      boxes.push({
+        id: `tunnel-nwall-${tIdx}`,
+        tag: 'tunnel_wall',
+        minX: -TUNNEL_HALF_LEN,
+        maxX: TUNNEL_HALF_LEN,
+        minY: TUNNEL_FLOOR_Y - 4,
+        maxY: TUNNEL_ROOF_TOP_Y,
+        minZ: tz - TUNNEL_INNER_HALF_W - 6,
+        maxZ: tz - TUNNEL_INNER_HALF_W,
+      });
+      boxes.push({
+        id: `tunnel-swall-${tIdx}`,
+        tag: 'tunnel_wall',
+        minX: -TUNNEL_HALF_LEN,
+        maxX: TUNNEL_HALF_LEN,
+        minY: TUNNEL_FLOOR_Y - 4,
+        maxY: TUNNEL_ROOF_TOP_Y,
+        minZ: tz + TUNNEL_INNER_HALF_W,
+        maxZ: tz + TUNNEL_INNER_HALF_W + 6,
+      });
+      boxes.push({
+        id: `tunnel-roof-${tIdx}`,
+        tag: 'tunnel_roof',
+        minX: -TUNNEL_HALF_LEN,
+        maxX: TUNNEL_HALF_LEN,
+        minY: TUNNEL_ROOF_BOTTOM_Y,
+        maxY: TUNNEL_ROOF_TOP_Y,
+        minZ: tz - TUNNEL_INNER_HALF_W - 6,
+        maxZ: tz + TUNNEL_INNER_HALF_W + 6,
+      });
+    });
+  }
+
+  if (arenaSpec.hasCentralBridge) {
+    [-105, -38, 38, 105].forEach((px, pIdx) => {
+      [-16, 16].forEach((pz, sIdx) => {
+        boxes.push({
+          id: `bridge-pillar-${pIdx}-${sIdx}`,
+          tag: 'bridge_pillar',
+          minX: px - 4.0,
+          maxX: px + 4.0,
+          minY: -18,
+          maxY: BRIDGE_DECK_HEIGHT - 0.5,
+          minZ: pz - 3.5,
+          maxZ: pz + 3.5,
+        });
+      });
+    });
+
+    boxes.push({
+      id: 'bridge-center-deck',
+      tag: 'bridge_deck',
       minX: -BRIDGE_FLAT_HALF_LEN,
       maxX: BRIDGE_FLAT_HALF_LEN,
-      minY: BRIDGE_DECK_HEIGHT - 1.5,
-      maxY: BRIDGE_DECK_HEIGHT + 4.5,
-      minZ: -BRIDGE_HALF_WIDTH - 1.2,
-      maxZ: -BRIDGE_HALF_WIDTH + 0.5,
-    },
-    {
-      id: 'bridge-guardrail-south',
-      tag: 'bridge_guardrail',
-      minX: -BRIDGE_FLAT_HALF_LEN,
-      maxX: BRIDGE_FLAT_HALF_LEN,
-      minY: BRIDGE_DECK_HEIGHT - 1.5,
-      maxY: BRIDGE_DECK_HEIGHT + 4.5,
-      minZ: BRIDGE_HALF_WIDTH - 0.5,
-      maxZ: BRIDGE_HALF_WIDTH + 1.2,
-    }
-  );
+      minY: BRIDGE_DECK_HEIGHT - 2.2,
+      maxY: BRIDGE_DECK_HEIGHT + 0.2,
+      minZ: -BRIDGE_HALF_WIDTH,
+      maxZ: BRIDGE_HALF_WIDTH,
+    });
 
-  // Outer ramp side retaining walls ONLY along left/right flanks so roadways stay 100% open
-  const rampSegments = 8;
-  for (const sign of [-1, 1]) {
-    for (let s = 0; s < rampSegments; s++) {
-      const x0 =
-        BRIDGE_FLAT_HALF_LEN +
-        (s / rampSegments) * (BRIDGE_HALF_LEN - 10 - BRIDGE_FLAT_HALF_LEN);
-      const x1 =
-        BRIDGE_FLAT_HALF_LEN +
-        ((s + 1) / rampSegments) * (BRIDGE_HALF_LEN - 10 - BRIDGE_FLAT_HALF_LEN);
-      const midX = sign * (x0 + x1) * 0.5;
-      const deckY = getCentralBridgeDeckY(midX);
-      const minX = sign > 0 ? x0 : -x1;
-      const maxX = sign > 0 ? x1 : -x0;
-      boxes.push(
-        {
-          id: `ramp-side-north-${sign}-${s}`,
-          tag: 'ramp_sidewall',
-          minX,
-          maxX,
-          minY: -12,
-          maxY: deckY + 2.8,
-          minZ: -BRIDGE_HALF_WIDTH - 2.0,
-          maxZ: -BRIDGE_HALF_WIDTH + 0.35,
-        },
-        {
-          id: `ramp-side-south-${sign}-${s}`,
-          tag: 'ramp_sidewall',
-          minX,
-          maxX,
-          minY: -12,
-          maxY: deckY + 2.8,
-          minZ: BRIDGE_HALF_WIDTH - 0.35,
-          maxZ: BRIDGE_HALF_WIDTH + 2.0,
-        }
-      );
+    // Outer flat span guardrails so vehicles do not accidentally tumble off the overpass
+    boxes.push(
+      {
+        id: 'bridge-guardrail-north',
+        tag: 'bridge_guardrail',
+        minX: -BRIDGE_FLAT_HALF_LEN,
+        maxX: BRIDGE_FLAT_HALF_LEN,
+        minY: BRIDGE_DECK_HEIGHT - 1.5,
+        maxY: BRIDGE_DECK_HEIGHT + 4.5,
+        minZ: -BRIDGE_HALF_WIDTH - 1.2,
+        maxZ: -BRIDGE_HALF_WIDTH + 0.5,
+      },
+      {
+        id: 'bridge-guardrail-south',
+        tag: 'bridge_guardrail',
+        minX: -BRIDGE_FLAT_HALF_LEN,
+        maxX: BRIDGE_FLAT_HALF_LEN,
+        minY: BRIDGE_DECK_HEIGHT - 1.5,
+        maxY: BRIDGE_DECK_HEIGHT + 4.5,
+        minZ: BRIDGE_HALF_WIDTH - 0.5,
+        maxZ: BRIDGE_HALF_WIDTH + 1.2,
+      }
+    );
+
+    // Outer ramp side retaining walls ONLY along left/right flanks so roadways stay 100% open
+    const rampSegments = 8;
+    for (const sign of [-1, 1]) {
+      for (let s = 0; s < rampSegments; s++) {
+        const x0 =
+          BRIDGE_FLAT_HALF_LEN +
+          (s / rampSegments) * (BRIDGE_HALF_LEN - 10 - BRIDGE_FLAT_HALF_LEN);
+        const x1 =
+          BRIDGE_FLAT_HALF_LEN +
+          ((s + 1) / rampSegments) * (BRIDGE_HALF_LEN - 10 - BRIDGE_FLAT_HALF_LEN);
+        const midX = sign * (x0 + x1) * 0.5;
+        const deckY = getCentralBridgeDeckY(midX);
+        const minX = sign > 0 ? x0 : -x1;
+        const maxX = sign > 0 ? x1 : -x0;
+        boxes.push(
+          {
+            id: `ramp-side-north-${sign}-${s}`,
+            tag: 'ramp_sidewall',
+            minX,
+            maxX,
+            minY: -12,
+            maxY: deckY + 2.8,
+            minZ: -BRIDGE_HALF_WIDTH - 2.0,
+            maxZ: -BRIDGE_HALF_WIDTH + 0.35,
+          },
+          {
+            id: `ramp-side-south-${sign}-${s}`,
+            tag: 'ramp_sidewall',
+            minX,
+            maxX,
+            minY: -12,
+            maxY: deckY + 2.8,
+            minZ: BRIDGE_HALF_WIDTH - 0.35,
+            maxZ: BRIDGE_HALF_WIDTH + 2.0,
+          }
+        );
+      }
     }
   }
 
@@ -770,14 +943,15 @@ const _losPt = new THREE.Vector3();
 export function hasClearLineOfSight(
   from: THREE.Vector3,
   to: THREE.Vector3,
-  colliders: WorldColliderBox[]
+  colliders: WorldColliderBox[],
+  arenaId = 'desert-badlands'
 ): boolean {
   const steps = 10;
   for (let s = 1; s < steps; s++) {
     const t = s / steps;
     _losPt.lerpVectors(from, to, t);
     const ptY = _losPt.y + 1.5;
-    const gy = sampleGroundTerrainY(_losPt.x, _losPt.z);
+    const gy = sampleGroundTerrainY(_losPt.x, _losPt.z, arenaId);
     if (ptY < gy - 0.5) return false;
 
     for (let i = 0; i < colliders.length; i++) {
@@ -802,13 +976,14 @@ const _colTestPt = new THREE.Vector3();
 export function checkProjectileWorldCollision(
   prevPos: THREE.Vector3,
   nextPos: THREE.Vector3,
-  colliders: WorldColliderBox[]
+  colliders: WorldColliderBox[],
+  arenaId = 'desert-badlands'
 ): { hit: boolean; hitPoint: THREE.Vector3; hitTag: string } {
   const steps = 4;
   for (let s = 1; s <= steps; s++) {
     _colTestPt.lerpVectors(prevPos, nextPos, s / steps);
 
-    const groundY = sampleGroundTerrainY(_colTestPt.x, _colTestPt.z);
+    const groundY = sampleGroundTerrainY(_colTestPt.x, _colTestPt.z, arenaId);
     if (_colTestPt.y <= groundY + 0.25) {
       _colTestPt.y = groundY + 0.25;
       return { hit: true, hitPoint: _colTestPt.clone(), hitTag: 'terrain' };
